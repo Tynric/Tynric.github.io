@@ -41,18 +41,20 @@
   position:absolute;
   top:0;
   left:0;
-  width:118px;
-  height:118px;
+  width:110px;
+  height:110px;
   border-radius:50%;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:flex-end;
-  padding-bottom:2px;
-  cursor:pointer;
+  padding-bottom:0;
+  cursor:grab;
   will-change:transform,opacity;
   transition:filter .3s ease;
+  touch-action:none;
 }
+.planetNode:active{cursor:grabbing}
 .planetLabel{
   font:500 12px 'Archivo Variable','PingFang SC',sans-serif;
   letter-spacing:.06em;

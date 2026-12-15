@@ -12,16 +12,17 @@ const SAMPLE_SIZE = 180
 const PLANET_COUNT = 8
 const PER_PLANET = 1750 // 8 * 1750 = 14,000 planet particles; remaining 2,000 = orbital rings & stardust
 
-// 8 orbital tracks: 3 inner flagship planets + 5 outer planets on gently tilted 3D orbits
+// 8 well-separated 3D constellation orbits with synchronized angular velocity
+// so planets never catch up to or pile on top of each other.
 export const ORBITS = [
-  {radius: 1.18, speed: 0.32, phase: 0.35, tiltX: 0.38, tiltZ: 0.12, yAmp: 0.14},
-  {radius: 1.24, speed: 0.30, phase: 2.45, tiltX: 0.38, tiltZ: 0.12, yAmp: 0.14},
-  {radius: 1.20, speed: 0.34, phase: 4.55, tiltX: 0.38, tiltZ: 0.12, yAmp: 0.14},
-  {radius: 2.18, speed: 0.19, phase: 0.05, tiltX: 0.42, tiltZ: -0.10, yAmp: 0.22},
-  {radius: 2.26, speed: 0.18, phase: 1.32, tiltX: 0.42, tiltZ: -0.10, yAmp: 0.22},
-  {radius: 2.14, speed: 0.20, phase: 2.58, tiltX: 0.42, tiltZ: -0.10, yAmp: 0.22},
-  {radius: 2.28, speed: 0.175, phase: 3.84, tiltX: 0.42, tiltZ: -0.10, yAmp: 0.22},
-  {radius: 2.20, speed: 0.19, phase: 5.10, tiltX: 0.42, tiltZ: -0.10, yAmp: 0.22}
+  {radius: 2.35, speed: 0.16, phase: 0.00, yBase:  0.62, yAmp: 0.10, tiltX: 0.24, tiltZ: 0.05},
+  {radius: 2.35, speed: 0.16, phase: 0.785, yBase: -0.58, yAmp: 0.10, tiltX: 0.24, tiltZ: 0.05},
+  {radius: 2.35, speed: 0.16, phase: 1.571, yBase:  0.54, yAmp: 0.10, tiltX: 0.24, tiltZ: 0.05},
+  {radius: 2.35, speed: 0.16, phase: 2.356, yBase: -0.52, yAmp: 0.10, tiltX: 0.24, tiltZ: 0.05},
+  {radius: 2.35, speed: 0.16, phase: 3.142, yBase:  0.60, yAmp: 0.10, tiltX: 0.24, tiltZ: 0.05},
+  {radius: 2.35, speed: 0.16, phase: 3.927, yBase: -0.56, yAmp: 0.10, tiltX: 0.24, tiltZ: 0.05},
+  {radius: 2.35, speed: 0.16, phase: 4.712, yBase:  0.52, yAmp: 0.10, tiltX: 0.24, tiltZ: 0.05},
+  {radius: 2.35, speed: 0.16, phase: 5.498, yBase: -0.60, yAmp: 0.10, tiltX: 0.24, tiltZ: 0.05}
 ]
 
 function getOrbitCenter(index, t){
@@ -29,9 +30,8 @@ function getOrbitCenter(index, t){
   const a = o.phase + t * o.speed
   let x = Math.cos(a) * o.radius
   let z = Math.sin(a) * o.radius
-  let y = Math.sin(a * 1.5 + index) * o.yAmp
+  let y = o.yBase + Math.sin(t * 0.9 + index * 1.3) * o.yAmp
 
-  // Apply gentle orbital plane tilt
   const cx = Math.cos(o.tiltX), sx = Math.sin(o.tiltX)
   const y1 = y * cx - z * sx
   const z1 = y * sx + z * cx
@@ -134,8 +134,8 @@ void main() {
   float ph = a_seed.x * 6.2831 + a_seed.y * 4.5;
   pos += vec3(sin(u_time * 0.9 + ph), cos(u_time * 0.8 + ph), sin(u_time * 0.7 - ph)) * 0.007;
 
-  // Perspective camera smoothly pulls back in Galaxy mode (camZ: 4.1 -> 5.65)
-  float camZ = mix(4.05, 5.65, gEase);
+  // Perspective camera smoothly pulls back in Galaxy mode (camZ: 4.05 -> 6.15)
+  float camZ = mix(4.05, 6.15, gEase);
   float z = pos.z + camZ;
   float fov = 1.78;
   vec2 ndc = vec2((pos.x * fov) / (z * u_aspect), (pos.y * fov) / z);
@@ -299,9 +299,9 @@ function loadEmblemGlyph(src){
         full[i * 3 + 2] = coreSamples[i][2]
       }
 
-      // Build compact miniature 3D planet glyph (100% pure emblem — zero ring!)
+      // Build compact miniature 3D planet glyph (100% pure emblem — zero ring, well-proportioned to prevent crowding!)
       const mini = new Float32Array(PER_PLANET * 3)
-      const miniScale = 0.27
+      const miniScale = 0.215
       for(let i = 0; i < PER_PLANET; i++){
         const srcIdx = Math.floor((i / PER_PLANET) * COUNT)
         mini[i * 3] = full[srcIdx * 3] * miniScale
@@ -336,8 +336,22 @@ export default function ParticleStage({
   const canvasRef = useRef(null)
   const labelRefs = useRef([])
 
-  const propsRef = useRef({activeIndex, mode, hoveredIndex, onSwipe})
-  propsRef.current = {activeIndex, mode, hoveredIndex, onSwipe}
+  const propsRef = useRef({activeIndex, mode, hoveredIndex, onSwipe, onSelectPlanet})
+  propsRef.current = {activeIndex, mode, hoveredIndex, onSwipe, onSelectPlanet}
+
+  // Per-planet user-dragged 3D offset (persists smoothly while in galaxy mode!)
+  const planetOffsetsRef = useRef(Array.from({length: PLANET_COUNT}, () => ({tx: 0, ty: 0, tz: 0, x: 0, y: 0, z: 0})))
+  const planetDragRef = useRef({idx: -1, startX: 0, startY: 0, lastX: 0, lastY: 0, moved: false})
+  const suppressClickRef = useRef(false)
+  const camStateRef = useRef({cy: 1, sy: 0, cp: 1, sp: 0, camZ: 5.65, aspect: 1.6, cssW: 1200, cssH: 800, zList: new Float32Array(PLANET_COUNT).fill(5.65)})
+
+  function onPlanetDown(idx, e){
+    if(propsRef.current.mode !== 'galaxy') return
+    if(e.button !== 0 && e.pointerType === 'mouse') return
+    e.stopPropagation()
+    planetDragRef.current = {idx, startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY, moved: false}
+    suppressClickRef.current = false
+  }
 
   const morphTriggerRef = useRef(null)
 
@@ -533,6 +547,37 @@ export default function ParticleStage({
       const rect = canvas.getBoundingClientRect()
       if(!rect.width || !rect.height) return
 
+      // Handle individual 3D planet drag-to-move in Galaxy mode
+      const pDrag = planetDragRef.current
+      if(pDrag.idx >= 0){
+        const dx = e.clientX - pDrag.lastX
+        const dy = e.clientY - pDrag.lastY
+        pDrag.lastX = e.clientX
+        pDrag.lastY = e.clientY
+        if(Math.hypot(e.clientX - pDrag.startX, e.clientY - pDrag.startY) > 7){
+          pDrag.moved = true
+          suppressClickRef.current = true
+        }
+        if(pDrag.moved){
+          const cam = camStateRef.current
+          const z = Math.max(2.6, cam.zList[pDrag.idx] || cam.camZ)
+          const fov = 1.78
+          // Convert screen pixel delta back into exact world 3D delta (inverted camera rotation)
+          const wx = (dx / Math.max(1, cam.cssW)) * 2 * (z * cam.aspect / fov)
+          const wy = (-dy / Math.max(1, cam.cssH)) * 2 * (z / fov)
+          // Inverse camera pitch (around X) then yaw (around Y)
+          const yUnp = wy * cam.cp
+          const zUnp = -wy * cam.sp
+          const xUn = wx * cam.cy + zUnp * cam.sy
+          const zUn = -wx * cam.sy + zUnp * cam.cy
+          const off = planetOffsetsRef.current[pDrag.idx]
+          off.tx = Math.max(-3.2, Math.min(3.2, off.tx + xUn))
+          off.ty = Math.max(-2.0, Math.min(2.0, off.ty + yUnp))
+          off.tz = Math.max(-2.2, Math.min(2.2, off.tz + zUn))
+        }
+        return
+      }
+
       if(drag.down){
         const dx = e.clientX - drag.lastX
         const dy = e.clientY - drag.lastY
@@ -564,6 +609,11 @@ export default function ParticleStage({
     }
 
     function onUp(e){
+      if(planetDragRef.current.idx >= 0){
+        planetDragRef.current.idx = -1
+        setTimeout(() => { suppressClickRef.current = false }, 40)
+        return
+      }
       if(!drag.down) return
       drag.down = false
       canvas.classList.remove('is-dragging')
@@ -597,9 +647,10 @@ export default function ParticleStage({
       const cssH = canvas.clientHeight || 1
       const aspect = canvas.width / Math.max(1, canvas.height)
 
-      // Smoothly slow planetary orbit slightly when hovering a planet so clicking feels effortless
+      // Smoothly slow planetary orbit when hovering or dragging a planet
       const hoverIdx = propsRef.current.hoveredIndex
-      const orbitSpeedMul = reduced.matches ? 0 : (hoverIdx >= 0 ? 0.22 : 1.0)
+      const isDraggingPlanet = planetDragRef.current.idx >= 0
+      const orbitSpeedMul = reduced.matches || isDraggingPlanet ? 0 : (hoverIdx >= 0 ? 0.16 : 1.0)
       orbitClock += dt * orbitSpeedMul
 
       const targetGalaxy = propsRef.current.mode === 'galaxy' ? 1 : 0
@@ -627,15 +678,25 @@ export default function ParticleStage({
         }
       }
 
-      // Update live 3D planet positions & project clickable HTML planet anchors in sync
       const gEase = easeQuint(Math.max(0, Math.min(1, galaxyBlend)))
-      const camZ = 4.05 + (5.65 - 4.05) * gEase
+      const camZ = 4.05 + (6.15 - 4.05) * gEase
       const fov = 1.78
       const cy = Math.cos(rot.x * 0.28 + drag.yaw), sy = Math.sin(rot.x * 0.28 + drag.yaw)
       const cp = Math.cos(rot.y * 0.20 + drag.pitch), sp = Math.sin(rot.y * 0.20 + drag.pitch)
 
+      const cam = camStateRef.current
+      cam.cy = cy; cam.sy = sy; cam.cp = cp; cam.sp = sp
+      cam.camZ = camZ; cam.aspect = aspect; cam.cssW = cssW; cam.cssH = cssH
+
       for(let i = 0; i < PLANET_COUNT; i++){
-        const [ox, oy, oz] = getOrbitCenter(i, orbitClock)
+        const [bx, by, bz] = getOrbitCenter(i, orbitClock)
+        const off = planetOffsetsRef.current[i]
+        off.x += (off.tx - off.x) * 0.22
+        off.y += (off.ty - off.y) * 0.22
+        off.z += (off.tz - off.z) * 0.22
+        const ox = bx + off.x
+        const oy = by + off.y
+        const oz = bz + off.z
         centersFlat[i * 3] = ox
         centersFlat[i * 3 + 1] = oy
         centersFlat[i * 3 + 2] = oz
@@ -649,12 +710,13 @@ export default function ParticleStage({
             const ry = oy * cp - rz1 * sp
             const rz = oy * sp + rz1 * cp
             const z = rz + camZ
+            cam.zList[i] = z
             const ndcX = (rx * fov) / (z * aspect)
             const ndcY = (ry * fov) / z
             const sx = (ndcX * 0.5 + 0.5) * cssW
             const syScreen = (-ndcY * 0.5 + 0.5) * cssH
-            const depthScale = Math.max(0.76, Math.min(1.18, 5.5 / z))
-            const op = Math.min(1, (gEase - 0.35) / 0.45) * (0.45 + 0.55 * Math.min(1, depthScale))
+            const depthScale = Math.max(0.76, Math.min(1.16, 5.9 / z))
+            const op = Math.min(1, (gEase - 0.35) / 0.45) * (0.52 + 0.48 * Math.min(1, depthScale))
             btn.style.transform = `translate3d(${sx.toFixed(1)}px, ${syScreen.toFixed(1)}px, 0) translate(-50%, -50%) scale(${depthScale.toFixed(3)})`
             btn.style.opacity = op.toFixed(3)
             btn.style.pointerEvents = 'auto'
@@ -735,9 +797,10 @@ export default function ParticleStage({
           ref={el => {labelRefs.current[i] = el}}
           className={`planetNode${hoveredIndex === i ? ' is-hovered' : ''}`}
           tabIndex={mode === 'galaxy' ? 0 : -1}
+          onPointerDown={e => onPlanetDown(i, e)}
           onPointerEnter={() => onHoverPlanet(i)}
           onPointerLeave={() => onHoverPlanet(-1)}
-          onClick={() => onSelectPlanet(i)}
+          onClick={() => { if(!suppressClickRef.current) onSelectPlanet(i) }}
           aria-label={`Inspect ${item.name}`}
         >
           <span className="planetLabel">{item.name}</span>
