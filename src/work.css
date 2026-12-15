@@ -235,6 +235,12 @@
   margin:0 0 22px;
   max-width:36ch;
 }
+.voidActions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
 .moreBtn{
   display:inline-flex;
   align-items:center;
@@ -251,6 +257,27 @@
 .moreBtn:hover{
   transform:translateY(-2px);
   box-shadow:0 0 40px rgba(224,238,255,.48);
+}
+.storeBtn{
+  display:inline-flex;
+  align-items:center;
+  padding:11px 20px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.24);
+  background:rgba(12,15,22,.56);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  color:#eef4ff;
+  font-size:13.5px;
+  font-weight:500;
+  letter-spacing:.03em;
+  transition:transform .25s, background .25s, color .25s, border-color .25s;
+}
+.storeBtn:hover{
+  transform:translateY(-2px);
+  background:#ffffff;
+  color:#06070a;
+  border-color:#ffffff;
 }
 
 /* === Frosted-Glass Detail & Interactive Demo Drawer === */
@@ -346,9 +373,22 @@
 .next{border-top:1px solid #ffffff16;color:#bac6e3}
 
 .copilotBody,.reelBody{padding:22px 18px;min-height:190px;display:flex;flex-direction:column;justify-content:center}
-.copilotBody blockquote{font-size:clamp(20px,2vw,30px);line-height:1.25;margin:0 0 16px;letter-spacing:-.02em;color:#fff}
-.transMain{font-size:16px;color:#e8f0ff;font-weight:600;margin-bottom:6px}
-.translation p{margin:0;font-size:13.5px;color:#a8bfd6;line-height:1.65}
+.copilotBody blockquote{font-size:clamp(18px,1.8vw,25px);line-height:1.3;margin:0 0 16px;letter-spacing:-.02em;color:#fff}
+.transMain{font-size:15.5px;color:#e8f0ff;font-weight:600;margin-bottom:8px;line-height:1.5}
+.translation p{margin:0;font-size:13px;color:#a8bfd6;line-height:1.65}
+.copilotMeta{display:flex;flex-wrap:wrap;gap:6px}
+.copilotMeta span{font-size:11px;letter-spacing:.04em;color:rgba(214,226,246,.78);padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.slangTags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.slangTags span{font:500 11px 'Archivo Variable',sans-serif;letter-spacing:.08em;text-transform:lowercase;color:#dceaff;padding:3px 9px;border-radius:999px;background:rgba(160,196,255,.14);border:1px solid rgba(180,210,255,.22)}
+.composerDraft{padding:11px 13px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);margin-bottom:14px}
+.composerDraft small{display:block;font-size:10px;letter-spacing:.14em;color:rgba(182,196,220,.65);margin-bottom:5px}
+.composerDraft span{font-size:13.5px;color:#d6e0f0;line-height:1.5}
+.toneRow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.toneRow button{font-size:12px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(220,230,245,.82);transition:.2s}
+.toneRow button[aria-pressed=true]{background:#ffffff;color:#0a0c12;font-weight:600}
+.toneRow button:hover{box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.drawerActions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:4px}
+.drawerActions .drawerLink{margin-top:0}
 .reelBody p{margin:0;font-size:15px;line-height:1.85;color:#efe5df;user-select:all}
 
 @media(max-width:600px){

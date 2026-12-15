@@ -2,7 +2,7 @@ export const name = 'Tynric_Carter'
 
 export const projects = [
   {name:'Tynk', group:'Agent', tag:'In Progress · Multi-Agent Chat', icon:'/images/tynk-icon.png', desc:'Bring multiple AI agents to one roundtable — delegate tasks, debate approaches, and let another agent review the final call.', image:'/images/tynk.png'},
-  {name:'X-Copilot', group:'X Tools', icon:'/images/copilot.png', image:'/images/copilot.png', tag:'Chrome Extension', desc:'Decode English slang and internet memes right on your X timeline, and turn rough thoughts into natural replies.'},
+  {name:'X-Copilot', group:'X Tools', icon:'/images/copilot.png', image:'/images/copilot.png', tag:'Chrome Web Store · v1.2.2', desc:'Decode X slang and thread context in one click, and draft sharp, context-aware US English replies right inside the composer.', url:'https://chromewebstore.google.com/detail/x-copilot/mpokhmfdppiokdijmmighhcelakngahf', cta:'Chrome Web Store', github:'https://github.com/Tynric/Xtranslation'},
   {name:'ReelCraft Studio', group:'Video', icon:'/images/icons/reelcraft.svg', tag:'Storyboard · Prompts', desc:'Deconstruct reference videos, structure storyboards, extract key frames, and export production-ready camera prompts.', prompts:[
     ['Front POV', 'First-person front-facing smartphone camera: the viewer becomes the lens itself while the subject interacts directly with the frame. Natural handheld micro-shake, realistic inertia when leaning in or lowering the phone, and subtle compositional drift.'],
     ['Rear Follow', 'First-person eye-level handheld tracking shot from behind, carrying subtle footsteps and breathing rhythm. Fluidly alternates between candid capture and sudden over-the-shoulder eye contact.']

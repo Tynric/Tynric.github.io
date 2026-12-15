@@ -31,9 +31,51 @@ const scenes = [
 const roles = ['Planner', 'Reviewer', 'Lead']
 
 const posts = [
-  ['Ngl, this workflow is a game changer.', 'Honestly, this setup completely transformed how I ship.', '“Ngl” = “not gonna lie”, used to introduce a candid take.'],
-  ['I shipped it in one night. No cap.', 'Built and launched it in a single night — seriously.', '“No cap” means no exaggeration, 100% for real.'],
-  ['Lowkey obsessed with this new feature.', 'Quietly hooked on this new feature.', '“Lowkey” softens the enthusiasm into an understated tone.']
+  [
+    'Ngl, this workflow is insane. Shipped in one night, no cap — legacy tools are cooked fr.',
+    'Honestly, this setup is wild. Built and launched in a single night, for real — older tools can’t keep up.',
+    ['ngl', 'no cap', 'cooked', 'fr'],
+    '“ngl” (not gonna lie) opens a candid take; “no cap / fr” emphasize zero exaggeration; “cooked” means completely outclassed.'
+  ],
+  [
+    'Lowkey obsessed with this release. If you know, you know — time to touch grass after shipping.',
+    'Quietly hooked on this launch. Those in the loop get it — finally time to step offline after shipping.',
+    ['lowkey', 'iykyk', 'touch grass'],
+    '“lowkey” softens enthusiasm into an understated tone; “iykyk” signals an insider reference; “touch grass” jokes about taking a break offline.'
+  ],
+  [
+    'Unpopular opinion: most AI wrappers are mid, this one is actually based.',
+    'Hot take: most AI wrappers feel average, while this one genuinely nails the execution.',
+    ['mid', 'based'],
+    '“mid” means mediocre or overhyped; “based” praises something bold, sharp, and unapologetically well done.'
+  ]
+]
+
+const replyModes = [
+  {
+    id: 'casual',
+    label: 'Casual',
+    reply: 'Honestly been waiting for something this clean — saves me from tab-hopping every time I reply.',
+    note: 'Natural everyday US phrasing · Alt + T'
+  },
+  {
+    id: 'witty',
+    label: 'Witty',
+    reply: 'My browser tabs just breathed a sigh of relief. Shipping this clean should be illegal.',
+    note: 'Playful X-native banter · Alt + T'
+  },
+  {
+    id: 'friendly',
+    label: 'Friendly',
+    reply: 'Huge congrats on the launch! The context awareness feels super thoughtful — definitely trying this on my timeline today.',
+    note: 'Warm creator-to-creator tone · Alt + T'
+  },
+  {
+    id: 'sharp',
+    label: 'Sharp',
+    reply: 'The real win here is staying inline with thread context instead of dumping generic LLM text into the reply box.',
+    note: 'Concise, opinionated builder take · Alt + T'
+  }
 ]
 
 const EASE = [0.22, 1, 0.36, 1]
@@ -104,8 +146,25 @@ function TynkDemo({item}){
 }
 
 function CopilotDemo({item}){
+  const [tab, setTab] = useState('decode')
   const [i, set] = useState(0)
   const [show, toggle] = useState(true)
+  const [tone, setTone] = useState(0)
+  const [copied, setCopied] = useState(false)
+  const timer = useRef()
+
+  const activeTone = replyModes[tone]
+
+  async function copyReply(){
+    clearTimeout(timer.current)
+    try{
+      await navigator.clipboard.writeText(activeTone.reply)
+      setCopied(true)
+    }catch{
+      setCopied(false)
+    }
+    timer.current = setTimeout(() => setCopied(false), 1600)
+  }
 
   return <div className="drawerDemo">
     <div className="drawerIntro">
@@ -116,29 +175,79 @@ function CopilotDemo({item}){
       </div>
     </div>
     <p>{item.desc}</p>
-    <div className="window">
-      <div className="bar"><i/>X-Copilot　/　Slang Decoder <span>0{i + 1} / 03</span></div>
-      <div className="copilotBody">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={i}
-            initial={{opacity: 0, y: 10}}
-            animate={{opacity: 1, y: 0}}
-            exit={{opacity: 0, y: -8}}
-            transition={{duration: 0.25, ease: EASE}}
-          >
-            <blockquote>{posts[i][0]}</blockquote>
-            {show && <div className="translation">
-              <div className="transMain">{posts[i][1]}</div>
-              <p>{posts[i][2]}</p>
-            </div>}
-          </motion.div>
-        </AnimatePresence>
+    <div className="copilotMeta">
+      <span>Zero Data Collected</span>
+      <span>Alt + T Inline Polish</span>
+      <span>DeepSeek · OpenAI · Gemini · Groq · Ollama</span>
+    </div>
+    <div className="choices">
+      <button aria-pressed={tab === 'decode'} onClick={() => setTab('decode')}>01 · Slang Decoder</button>
+      <button aria-pressed={tab === 'reply'} onClick={() => setTab('reply')}>02 · Reply Composer</button>
+    </div>
+    {tab === 'decode' ? (
+      <div className="window">
+        <div className="bar"><i/>X-Copilot　/　Slang & Context <span>0{i + 1} / 0{posts.length}</span></div>
+        <div className="copilotBody">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={i}
+              initial={{opacity: 0, y: 10}}
+              animate={{opacity: 1, y: 0}}
+              exit={{opacity: 0, y: -8}}
+              transition={{duration: 0.25, ease: EASE}}
+            >
+              <blockquote>{posts[i][0]}</blockquote>
+              {show && <div className="translation">
+                <div className="transMain">{posts[i][1]}</div>
+                <div className="slangTags">
+                  {posts[i][2].map(tag => <span key={tag}>{tag}</span>)}
+                </div>
+                <p>{posts[i][3]}</p>
+              </div>}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+        <div className="next">
+          <button onClick={() => toggle(!show)}>{show ? 'Hide Breakdown' : 'Decode Slang'}</button>
+          <button className="ghostBtn" onClick={() => {set((i + 1) % posts.length); toggle(true)}}>Next Sample ↻</button>
+        </div>
       </div>
-      <div className="next">
-        <button onClick={() => toggle(!show)}>{show ? 'Hide Breakdown' : 'Decode Slang'}</button>
-        <button className="ghostBtn" onClick={() => {set((i + 1) % posts.length); toggle(true)}}>Next Sample ↻</button>
+    ) : (
+      <div className="window">
+        <div className="bar"><i/>X-Copilot　/　Context Reply <span>ALT + T</span></div>
+        <div className="copilotBody">
+          <div className="composerDraft">
+            <small>ROUGH THOUGHT + THREAD CONTEXT</small>
+            <span>“Looks super clean — finally don’t have to switch tabs just to reply on X.”</span>
+          </div>
+          <div className="toneRow">
+            {replyModes.map((m, idx) => (
+              <button key={m.id} aria-pressed={tone === idx} onClick={() => {setTone(idx); setCopied(false)}}>{m.label}</button>
+            ))}
+          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTone.id}
+              className="translation"
+              initial={{opacity: 0, y: 8}}
+              animate={{opacity: 1, y: 0}}
+              exit={{opacity: 0, y: -6}}
+              transition={{duration: 0.22, ease: EASE}}
+            >
+              <div className="transMain">{activeTone.reply}</div>
+              <p>{activeTone.note}</p>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+        <div className="next">
+          <span>1-Click Replace & Undo</span>
+          <button onClick={copyReply}>{copied ? 'Copied ✓' : 'Copy Reply'}</button>
+        </div>
       </div>
+    )}
+    <div className="drawerActions">
+      {item.url && <a className="moreBtn" href={item.url} target="_blank" rel="noreferrer">Add to Chrome　↗</a>}
+      {item.github && <a className="drawerLink" href={item.github} target="_blank" rel="noreferrer">Source on GitHub ↗</a>}
     </div>
   </div>
 }
@@ -336,9 +445,16 @@ export default function Work(){
           >
             <h2 className="voidTitle">{current.name}</h2>
             <p className="voidDesc">{current.desc}</p>
-            <button type="button" className="moreBtn" data-magnetic onClick={() => setDrawerOpen(true)}>
-              More　↗
-            </button>
+            <div className="voidActions">
+              <button type="button" className="moreBtn" data-magnetic onClick={() => setDrawerOpen(true)}>
+                More　↗
+              </button>
+              {current.url && (
+                <a className="storeBtn" data-magnetic href={current.url} target="_blank" rel="noreferrer">
+                  {current.cta || 'Open'}　↗
+                </a>
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
