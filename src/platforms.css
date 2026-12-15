@@ -1,0 +1,121 @@
+/* === Continuous Vante-Style 3D Curved Three.js Platform Ribbon === */
+.ribbonSection{
+  position:relative;
+  background:radial-gradient(ellipse 64% 48% at 50% 45%, rgba(168,188,224,.07), transparent 72%), #07080b;
+  border-top:1px solid rgba(255,255,255,.07);
+  overflow:hidden;
+  padding:clamp(58px,6.5vw,108px) 0 clamp(26px,3vw,48px);
+}
+
+.ribbonHead{
+  position:relative;
+  z-index:3;
+  padding:0 6vw;
+  margin-bottom:clamp(10px,1.4vw,20px);
+}
+.ribbonHead h2{
+  font-size:clamp(42px,5.6vw,96px);
+  margin:10px 0 0;
+  letter-spacing:-.06em;
+  line-height:.95;
+}
+.ribbonHead h2 em{font:italic 1.06em Georgia,serif}
+
+.ribbonStage{
+  position:relative;
+  width:100%;
+  height:clamp(460px, 68svh, 760px);
+}
+
+.ribbonCanvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  cursor:grab;
+  touch-action:pan-y;
+}
+
+/* Vante-style floating ink pill following hovered curved card */
+.ribbonPill{
+  position:absolute;
+  top:0;
+  left:0;
+  padding:7px 14px;
+  border-radius:999px;
+  background:#f4f1ea;
+  color:#0a0a0b;
+  font:600 12px 'Archivo Variable',sans-serif;
+  letter-spacing:.04em;
+  pointer-events:none;
+  opacity:0;
+  z-index:6;
+  white-space:nowrap;
+  box-shadow:0 10px 30px rgba(0,0,0,.55);
+  transition:opacity .16s ease;
+}
+
+/* Minimal floating quick-visit bar when a card is flipped open on the 3D ribbon */
+.flippedDock{
+  position:absolute;
+  left:50%;
+  bottom:22px;
+  transform:translateX(-50%);
+  z-index:8;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  flex-wrap:wrap;
+  justify-content:center;
+  max-width:92vw;
+  padding:12px 18px 12px 22px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(10,12,18,.84);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  box-shadow:0 22px 60px rgba(0,0,0,.72);
+}
+
+.dockMeta{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.dockMeta strong{font-size:14px;color:#fff;letter-spacing:-.01em}
+.dockMeta span{font-size:11.5px;color:rgba(206,216,232,.7)}
+
+.dockBtns{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.dockVisit{
+  display:inline-flex;
+  align-items:center;
+  padding:9px 16px;
+  border-radius:999px;
+  font-size:12.5px;
+  font-weight:700;
+  transition:transform .22s, filter .22s;
+}
+.dockVisit:hover{transform:translateY(-2px);filter:brightness(1.08)}
+
+.dockReset{
+  padding:9px 14px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.22);
+  color:#e4ecf8;
+  font-size:12px;
+  background:rgba(255,255,255,.06);
+  transition:background .22s, border-color .22s;
+}
+.dockReset:hover{background:rgba(255,255,255,.16);border-color:#fff}
+
+@media(max-width:760px){
+  .ribbonStage{height:clamp(380px, 58svh, 520px)}
+  .ribbonPill{display:none}
+  .flippedDock{border-radius:20px;padding:14px;gap:10px;bottom:12px}
+}

@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+previews/
+design-source/
+src/first-version/
+src/paper/
+个人网站规划.md
+项目状态.md

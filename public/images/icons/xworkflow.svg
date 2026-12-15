@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b5378"/>
+      <stop offset="52%" stop-color="#22314a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <radialGradient id="gl" cx="25%" cy="18%" r="68%">
+      <stop offset="0%" stop-color="#9cc6ff" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#bg)"/>
+  <rect width="256" height="256" rx="58" fill="url(#gl)"/>
+  <!-- Connected creative workflow nodes forming an architectural X-flow -->
+  <g fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M68 78 H114 L142 178 H188"/>
+    <path d="M68 178 H114 L142 78 H188"/>
+  </g>
+  <circle cx="68" cy="78" r="18" fill="#ffffff"/>
+  <circle cx="68" cy="178" r="18" fill="#ffffff"/>
+  <circle cx="188" cy="78" r="18" fill="#ffffff"/>
+  <circle cx="188" cy="178" r="18" fill="#ffffff"/>
+  <circle cx="128" cy="128" r="15" fill="#ffffff"/>
+</svg>

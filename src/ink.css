@@ -1,0 +1,75 @@
+.reader{background:#1c1d1f;color:#dfd5c5}
+.folio{padding:8vw 6vw;margin:0 -6vw;background:#1c1d1f;color:#e7dece}
+.folioTitle,.caption,.readerBar{display:flex;align-items:center;justify-content:space-between}
+.folioTitle h2{font:400 clamp(40px,5.2vw,84px) Georgia,'Times New Roman',serif;font-style:italic;letter-spacing:-.03em}
+.prints{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6vw}
+.print{padding:0;cursor:zoom-in;align-self:center;transform:skewX(var(--rail-skew,0deg));transition:transform .25s ease-out}
+.sheet{display:block;position:relative;overflow:hidden;background:#d6cbbb;width:100%;box-shadow:0 12px 28px #0004}
+.sheet img{position:absolute;height:auto;max-width:none;filter:contrast(1.08) sepia(.11)}
+.print .sheet{transition:transform .6s cubic-bezier(.22,1,.36,1),box-shadow .5s ease}
+.print:hover .sheet{transform:translateY(-10px) scale(1.015);box-shadow:0 24px 52px rgba(0,0,0,.55)}
+.caption{margin-top:15px;font:italic 16px Georgia;color:#cfc5b3}
+.detailLink{margin-top:52px;text-decoration:underline;text-underline-offset:6px}
+.reader{box-sizing:border-box;width:100vw;height:100dvh;max-height:none;max-width:none;border:none;margin:0;padding:0;background:#151617}
+body:has(.reader[open]){overflow:hidden}
+.reader .readerBar{height:64px;padding:0 3vw;justify-content:center;gap:1vw;background:#202122;font-size:14px}
+.readerBar button{padding:10px;min-width:34px;font-size:18px}
+.readerBar button:nth-child(5){font:14px monospace}
+.readerBar button:disabled{opacity:.3}
+.readerBar button:nth-child(4){margin-left:auto}
+.readerBar button:last-child{margin-left:auto;font-size:26px}
+.reader .viewPort{width:100%;height:calc(100dvh - 64px);overflow:auto;overscroll-behavior:contain;display:flex;align-items:flex-start;padding:0}
+.viewPort canvas,.viewPort .sheet{margin:auto;flex:none;width:calc(min(94vw,(100dvh - 96px) * var(--ratio,1.699))*var(--zoom))}
+.viewPort img{max-width:none;max-height:none;user-select:none}
+@media(max-width:760px){
+  .prints{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .folio{padding:58px 6vw}
+  .reader .readerBar{padding:0 6px;gap:1px}
+  .readerBar button{padding:7px}
+}
+.rail,#records{padding:0;margin:0 -6vw}
+#works{background:#1c1d1f;color:#e7dece}
+.pin{padding:clamp(52px,7vw,120px) 0;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,4vh,52px);overflow:hidden}
+.pin .recordHead,.pin .folioTitle{margin-inline:6vw}
+.pin h2{margin:6px 0 0;font-size:min(7vw,10vh)}
+.pin .folioTitle h2{font-size:min(4.5vw,7vh)}
+.pin .shelf,.pin .prints{display:flex;align-items:center;gap:4vw;overflow-x:auto;overflow-y:hidden;overflow-anchor:none;padding:18px 6vw 22px;scrollbar-width:none;flex:none}
+.pin .shelf a{flex:0 0 min(30vw,52svh);animation:none}
+.pin .print{flex:none;animation:none}
+.print .sheet{height:min(60svh,108vw);width:auto;margin:auto}
+.pin .sleeve{margin-bottom:17px}
+@media(max-width:760px){
+  .pin h2{font-size:14vw}
+  .pin .folioTitle h2{font-size:10vw}
+  .pin .shelf a{flex-basis:min(71vw,48svh)}
+  .pin .prints,.pin .shelf{gap:7vw}
+}
+@media(max-height:540px){
+  .pin{gap:6px}
+  .pin .shelf a{flex-basis:43svh}
+  .pin .sleeve{margin-bottom:6px}
+  .pin .shelf span,.caption{margin-top:2px}
+  .pin .equalizer{height:18px}
+  .pin .print .sheet{height:54svh}
+}
+@media(prefers-reduced-motion:reduce){
+  .rail .pin{position:relative;height:auto;padding:70px 0}
+  .pin .shelf,.pin .prints{overflow-x:auto;scrollbar-width:auto}
+}
+.pin .shelf{padding-right:max(8vw,7svh)}
+.pin .shelf a{min-width:0}
+.pin .vinyl{animation-name:slideDisc}
+@keyframes slideDisc{0%,45%,100%{translate:15% 0}20%{translate:27% 0}}
+.pauseRail{align-self:flex-end;margin:0 6vw;color:#dedbd5;font-size:13px;padding:8px 16px;border:1px solid rgba(255,255,255,.16);border-radius:999px;transition:background .25s,color .25s,border-color .25s}
+.pauseRail:hover{background:#fff;color:#090a0c;border-color:#fff}
+@media(prefers-reduced-motion:reduce){
+  .pin [data-repeat],.pauseRail{display:none}
+}
+.sheet.fanPrint{background:transparent;box-shadow:none;overflow:visible}
+.sheet.fanPrint img{width:100%;height:100%;object-fit:contain;filter:none;inset:0}
+.print .fanPrint{width:min(83vw,102svh);aspect-ratio:auto!important}
+.print .fanPrint img{animation:sway 4s ease-in-out infinite alternate}
+@keyframes sway{from{rotate:-3deg}to{rotate:3deg}}
+.print:hover .fanPrint{box-shadow:none;filter:drop-shadow(0 20px 42px rgba(0,0,0,.55))}
+.rail:has(.pauseRail[aria-pressed=true]) :is(.fanPrint img,.vinyl,.vinyl i),
+body:has(.reader[open]) .print .fanPrint img{animation-play-state:paused}
