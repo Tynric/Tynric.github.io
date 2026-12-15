@@ -70,7 +70,7 @@ function Cover(){
           <a key={id} data-magnetic href={id === 'about' ? '/about' : '#' + id}>{label}</a>
         ))}
       </nav>
-      <a className="follow" data-magnetic href={accounts[0].url} target="_blank" rel="noreferrer">Follow on X　↗</a>
+      <a className="follow" data-magnetic href="/about">About Me　↗</a>
     </header>
     <div className="intro">
       <small className="heroReveal"><i/>AI AGENT BUILDER</small>
