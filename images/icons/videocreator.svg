@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b4df0"/>
+      <stop offset="52%" stop-color="#5a2fc4"/>
+      <stop offset="100%" stop-color="#261354"/>
+    </linearGradient>
+    <radialGradient id="gl" cx="76%" cy="22%" r="65%">
+      <stop offset="0%" stop-color="#f3a8ff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#bg)"/>
+  <rect width="256" height="256" rx="58" fill="url(#gl)"/>
+  <!-- Layered dynamic motion frames + central kinetic diamond spark -->
+  <rect x="46" y="64" width="112" height="84" rx="18" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="11"/>
+  <rect x="98" y="108" width="112" height="84" rx="18" fill="none" stroke="#ffffff" stroke-width="14"/>
+  <path d="M144 130 L176 150 L144 170 Z" fill="#ffffff"/>
+  <path d="M78 82 L84 96 L98 102 L84 108 L78 122 L72 108 L58 102 L72 96 Z" fill="#ffffff"/>
+</svg>

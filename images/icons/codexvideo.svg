@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#19b8a8"/>
+      <stop offset="55%" stop-color="#0d7a78"/>
+      <stop offset="100%" stop-color="#0a343b"/>
+    </linearGradient>
+    <radialGradient id="gl" cx="24%" cy="20%" r="68%">
+      <stop offset="0%" stop-color="#9afff2" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#bg)"/>
+  <rect width="256" height="256" rx="58" fill="url(#gl)"/>
+  <!-- Code brackets < > framing a bold cinema play triangle -->
+  <g fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M84 82 L44 128 L84 174"/>
+    <path d="M172 82 L212 128 L172 174"/>
+  </g>
+  <path d="M112 96 L158 128 L112 160 Z" fill="#ffffff"/>
+</svg>

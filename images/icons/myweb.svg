@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6a62f5"/>
+      <stop offset="55%" stop-color="#4338b8"/>
+      <stop offset="100%" stop-color="#1d1852"/>
+    </linearGradient>
+    <radialGradient id="gl" cx="76%" cy="20%" r="66%">
+      <stop offset="0%" stop-color="#c4bfff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#bg)"/>
+  <rect width="256" height="256" rx="58" fill="url(#gl)"/>
+  <!-- Minimalist geometric AI boutique bag + glowing star spark -->
+  <g fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M62 96 H194 L184 198 H72 Z"/>
+    <path d="M94 96 V76 A34 34 0 0 1 162 76 V96"/>
+  </g>
+  <path d="M128 122 L136 140 L154 148 L136 156 L128 174 L120 156 L102 148 L120 140 Z" fill="#ffffff"/>
+</svg>

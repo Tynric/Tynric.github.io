@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f07846"/>
+      <stop offset="52%" stop-color="#c84528"/>
+      <stop offset="100%" stop-color="#5c1b18"/>
+    </linearGradient>
+    <radialGradient id="gl" cx="24%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="#ffd59e" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#bg)"/>
+  <rect width="256" height="256" rx="58" fill="url(#gl)"/>
+  <!-- Bold cinema viewfinder frame + central play aperture -->
+  <g fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M52 92V66a14 14 0 0 1 14-14h26"/>
+    <path d="M164 52h26a14 14 0 0 1 14 14v26"/>
+    <path d="M204 164v26a14 14 0 0 1-14 14h-26"/>
+    <path d="M92 204H66a14 14 0 0 1-14-14v-26"/>
+    <circle cx="128" cy="128" r="52" stroke-width="13"/>
+  </g>
+  <path d="M115 103 L154 128 L115 153 Z" fill="#ffffff"/>
+</svg>
