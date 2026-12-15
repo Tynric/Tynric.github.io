@@ -1,12 +1,4 @@
 export const name = 'Tynric_Carter'
-export const accounts = [
-  {network:'X', handle:'Tynric_carter', url:'https://x.com/Tynric_carter'},
-  {network:'X', handle:'TynricCarter', url:'https://x.com/TynricCarter'},
-  {network:'Douyin', handle:'Tynric_carter', url:'https://www.douyin.com/search/Tynric_carter?type=user'},
-  {network:'TikTok', handle:'tynric_carter', url:'https://www.tiktok.com/@tynric_carter'},
-  {network:'Instagram', handle:'tynric_carter', url:'https://www.instagram.com/tynric_carter/'},
-  {network:'YouTube', handle:'TynricCarter', url:'https://www.youtube.com/@TynricCarter'},
-]
 
 export const projects = [
   {name:'Tynk', group:'Agent', tag:'In Progress · Multi-Agent Chat', icon:'/images/tynk-icon.png', desc:'Bring multiple AI agents to one roundtable — delegate tasks, debate approaches, and let another agent review the final call.', image:'/images/tynk.png'},
@@ -22,6 +14,5 @@ export const projects = [
   {name:'Distill', group:'Agent', icon:'/images/icons/distill.svg', tag:'Style Lab', desc:'Distill distinctive voice, rhythm, and writing patterns straight from raw creative samples.'},
 ]
 
-export const tests = []
 export const photos = []
 export const contact = {email:'tynriccarter@gmail.com', qq:'782913026@qq.com', outlook:'tynric@outlook.com', github:'Tynric'}

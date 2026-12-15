@@ -8,7 +8,7 @@ import InkGallery from './InkGallery'
 import Platforms from './Platforms'
 import LiquidShader from './LiquidShader'
 import {SmoothScroll, MagneticCursor, CurtainPreloader} from './MotionChrome'
-import {accounts, name, photos, contact} from './data'
+import {name, photos, contact} from './data'
 import '@fontsource-variable/archivo'
 
 const links = [['home','Home'],['work','Work'],['about','About']]
