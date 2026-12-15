@@ -565,11 +565,11 @@ export default function ParticleStage({
           // Convert screen pixel delta back into exact world 3D delta (inverted camera rotation)
           const wx = (dx / Math.max(1, cam.cssW)) * 2 * (z * cam.aspect / fov)
           const wy = (-dy / Math.max(1, cam.cssH)) * 2 * (z / fov)
-          // Inverse camera pitch (around X) then yaw (around Y)
+          // Exact inverse of GLSL column-major rot2(pitch) then rot2(yaw)
           const yUnp = wy * cam.cp
-          const zUnp = -wy * cam.sp
-          const xUn = wx * cam.cy + zUnp * cam.sy
-          const zUn = -wx * cam.sy + zUnp * cam.cy
+          const zUnp = wy * cam.sp
+          const xUn = wx * cam.cy - zUnp * cam.sy
+          const zUn = wx * cam.sy + zUnp * cam.cy
           const off = planetOffsetsRef.current[pDrag.idx]
           off.tx = Math.max(-3.2, Math.min(3.2, off.tx + xUn))
           off.ty = Math.max(-2.0, Math.min(2.0, off.ty + yUnp))
@@ -704,11 +704,11 @@ export default function ParticleStage({
         const btn = labelRefs.current[i]
         if(btn){
           if(gEase > 0.35){
-            // Match exact vertex shader camera rotation + perspective projection
-            const rx = ox * cy - oz * sy
-            const rz1 = ox * sy + oz * cy
-            const ry = oy * cp - rz1 * sp
-            const rz = oy * sp + rz1 * cp
+            // Match exact GLSL column-major mat2(c, -s, s, c) rotation + perspective projection
+            const rx = ox * cy + oz * sy
+            const rz1 = -ox * sy + oz * cy
+            const ry = oy * cp + rz1 * sp
+            const rz = -oy * sp + rz1 * cp
             const z = rz + camZ
             cam.zList[i] = z
             const ndcX = (rx * fov) / (z * aspect)
