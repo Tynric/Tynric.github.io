@@ -316,7 +316,10 @@ function ProjectOverviewDrawer({item}){
     </div>
     <p>{item.desc}</p>
     {item.image && <img className="drawerShot" src={item.image} alt={item.name}/>}
-    {item.url && <a className="moreBtn" href={item.url} target="_blank" rel="noreferrer">Open Project ↗</a>}
+    {(item.url || item.github) && <div className="drawerActions">
+      {item.url && <a className="moreBtn" href={item.url} target="_blank" rel="noreferrer">{item.cta || 'Open Project'}　↗</a>}
+      {item.github && <a className="drawerLink" href={item.github} target="_blank" rel="noreferrer">Source on GitHub ↗</a>}
+    </div>}
   </div>
 }
 
@@ -452,6 +455,11 @@ export default function Work(){
               {current.url && (
                 <a className="storeBtn" data-magnetic href={current.url} target="_blank" rel="noreferrer">
                   {current.cta || 'Open'}　↗
+                </a>
+              )}
+              {current.github && current.name !== 'X-Copilot' && (
+                <a className="storeBtn" data-magnetic href={current.github} target="_blank" rel="noreferrer">
+                  GitHub　↗
                 </a>
               )}
             </div>

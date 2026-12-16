@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 import Rail from './Rail'
 import records from './albums.json'
 
@@ -18,8 +18,49 @@ const palettes = [
 export default function Records(){
   const [glow, setGlow] = useState('rgba(160, 178, 208, 0.08)')
 
+  useEffect(() => {
+    const root = document.getElementById('records')
+    if(!root) return
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const phoneLike = matchMedia('(hover: none), (pointer: coarse)').matches
+    if(reduced || !phoneLike) return
+
+    function nudge(sleeve){
+      sleeve.classList.remove('is-spin')
+      void sleeve.offsetWidth
+      sleeve.classList.add('is-spin')
+    }
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if(!entry.isIntersecting) return
+        nudge(entry.target)
+        io.unobserve(entry.target)
+      })
+    }, {threshold: 0.55})
+
+    function watch(){
+      root.querySelectorAll('.sleeve:not(.is-spin)').forEach(el => io.observe(el))
+    }
+    watch()
+    const mo = new MutationObserver(watch)
+    mo.observe(root, {childList: true, subtree: true})
+
+    function onTap(e){
+      const sleeve = e.target.closest?.('.sleeve')
+      if(sleeve) nudge(sleeve)
+    }
+    root.addEventListener('pointerdown', onTap)
+    return () => {
+      io.disconnect()
+      mo.disconnect()
+      root.removeEventListener('pointerdown', onTap)
+    }
+  }, [])
+
   return <Rail
     id="records"
+    fade
     track="shelf"
     style={{'--record-glow': glow}}
     heading={
@@ -46,7 +87,7 @@ export default function Records(){
         onFocus={() => setGlow(palettes[i % palettes.length])}
       >
         <div className="sleeve">
-          <div className="vinyl"><i style={{backgroundImage: 'url(' + src + ')'}}/></div>
+          <div className="vinyl"><span className="platter"><i style={{backgroundImage: 'url(' + src + ')'}}/></span></div>
           <img alt={album + ' 专辑封面'} src={src}/>
         </div>
         <strong>{title} ↗</strong>

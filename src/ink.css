@@ -7,6 +7,11 @@
 .sheet{display:block;position:relative;overflow:hidden;background:#d6cbbb;width:100%;box-shadow:0 12px 28px #0004}
 .sheet img{position:absolute;height:auto;max-width:none;filter:contrast(1.08) sepia(.11)}
 .print .sheet{transition:transform .6s cubic-bezier(.22,1,.36,1),box-shadow .5s ease}
+@media(prefers-reduced-motion:no-preference){
+  #works:not([data-revealed]) .print .sheet{transform-origin:left center;transform:scaleX(.14) skewY(1.5deg);clip-path:inset(0 86% 0 0)}
+  #works[data-revealed] .print .sheet{transform-origin:left center;animation:paperUnfold 1.2s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--sheet, 0) * 110ms)}
+}
+@keyframes paperUnfold{from{clip-path:inset(0 86% 0 0);transform:scaleX(.14) skewY(1.5deg)}to{clip-path:inset(0 0 0 0);transform:none}}
 .print:hover .sheet{transform:translateY(-10px) scale(1.015);box-shadow:0 24px 52px rgba(0,0,0,.55)}
 .caption{margin-top:15px;font:italic 16px Georgia;color:#cfc5b3}
 .detailLink{margin-top:52px;text-decoration:underline;text-underline-offset:6px}
@@ -71,5 +76,5 @@ body:has(.reader[open]){overflow:hidden}
 .print .fanPrint img{animation:sway 4s ease-in-out infinite alternate}
 @keyframes sway{from{rotate:-3deg}to{rotate:3deg}}
 .print:hover .fanPrint{box-shadow:none;filter:drop-shadow(0 20px 42px rgba(0,0,0,.55))}
-.rail:has(.pauseRail[aria-pressed=true]) :is(.fanPrint img,.vinyl,.vinyl i),
+.rail:has(.pauseRail[aria-pressed=true]) :is(.fanPrint img,.vinyl,.vinyl i,.platter),
 body:has(.reader[open]) .print .fanPrint img{animation-play-state:paused}
