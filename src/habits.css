@@ -1,0 +1,85 @@
+.habits{
+  margin:0 -6vw;
+  padding:clamp(72px,7vw,120px) 0 clamp(40px,4vw,80px);
+}
+.habitsHead{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:24px;
+  padding:0 6vw 6px;
+}
+.habits h2{
+  margin:0;
+  font-size:clamp(44px,4.2vw,76px);
+  font-weight:650;
+  letter-spacing:-.06em;
+  line-height:.95;
+}
+.habitsTrack{
+  display:flex;
+  align-items:center;
+  gap:1.8vw;
+  overflow-x:auto;
+  overflow-y:hidden;
+  overflow-anchor:none;
+  scroll-behavior:auto;
+  scrollbar-width:none;
+  padding:56px 0 60px;
+  position:relative;
+  cursor:grab;
+  outline:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+}
+.habitsTrack::-webkit-scrollbar{display:none}
+.habitsTrack.is-drag{cursor:grabbing}
+.habitsTrack:focus-visible{outline:2px solid #98caff;outline-offset:-8px}
+.habitCard{
+  flex:0 0 23vw;
+  margin:0;
+  transform:perspective(980px) translate3d(0,var(--dip,0px),var(--z,0px)) rotateY(var(--ry,0deg)) scale(var(--s,1));
+  transform-origin:center center;
+}
+.habitFrame{
+  position:relative;
+  aspect-ratio:16/9;
+  overflow:hidden;
+  border-radius:14px;
+  background:#d4d4d4;
+  box-shadow:0 16px 28px rgba(0,0,0,.34);
+}
+.habitFrame img{
+  position:absolute;
+  width:118%;
+  height:118%;
+  left:50%;
+  top:50%;
+  max-width:none;
+  object-fit:cover;
+  transform:translate(calc(-50% + var(--shift,0px)),-50%);
+  filter:brightness(var(--b,1)) contrast(var(--c,1));
+  user-select:none;
+  -webkit-user-drag:none;
+  pointer-events:none;
+}
+.habitsPause{
+  flex:none;
+  margin-bottom:8px;
+  color:#e6e8ee;
+  font-size:13px;
+  letter-spacing:.08em;
+  padding:8px 16px;
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;
+}
+.habitsPause:hover{background:#fff;color:#090a0c}
+@media(max-width:760px){
+  .habits{padding-top:64px}
+  .habits h2{font-size:12vw}
+  .habitCard{flex-basis:74vw}
+  .habitsTrack{gap:5vw}
+}
+@media(prefers-reduced-motion:reduce){
+  .habitsTrack [data-repeat],.habitsPause{display:none}
+}

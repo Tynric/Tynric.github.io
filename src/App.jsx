@@ -5,6 +5,7 @@ const portrait = '/images/carter.webp'
 import Work from './Work'
 import Records from './Records'
 import InkGallery from './InkGallery'
+import Habits from './Habits'
 import Platforms from './Platforms'
 import LiquidShader from './LiquidShader'
 import {SmoothScroll, MagneticCursor, CurtainPreloader} from './MotionChrome'
@@ -423,7 +424,7 @@ function About(){
   useEffect(() => {
     const root = document.querySelector('.aboutPage')
     if(!root) return
-    const targets = ['#records', '#works', '#games', '#connect', '.endlinks']
+    const targets = ['#records', '#works', '#habits', '#games', '#connect', '.endlinks']
       .map(sel => root.querySelector(sel))
       .filter(Boolean)
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -470,6 +471,7 @@ function About(){
       </div>
       <Records/>
       <InkGallery/>
+      <Habits/>
       <Games/>
       <Platforms/>
       <div className="endlinks" data-fade="">
