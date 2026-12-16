@@ -55,13 +55,14 @@ export default function InkGallery(){
   }, [page])
 
   return <>
-    <Rail id="works" track="prints" heading={
+    <Rail id="works" fade track="prints" heading={
       <div className="folioTitle"><h2>Calligraphy</h2><small>WORKS ON PAPER　/　07</small></div>
     }>
       {sheets.map((item, i) => (
         <button
           className="print"
           key={item[0]}
+          style={{'--sheet': i}}
           onClick={() => open(i)}
           aria-label={`Inspect piece 0${i + 1} · ${item[5]}`}
         >

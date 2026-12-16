@@ -7,7 +7,7 @@ export const projects = [
     ['Front POV', 'First-person front-facing smartphone camera: the viewer becomes the lens itself while the subject interacts directly with the frame. Natural handheld micro-shake, realistic inertia when leaning in or lowering the phone, and subtle compositional drift.'],
     ['Rear Follow', 'First-person eye-level handheld tracking shot from behind, carrying subtle footsteps and breathing rhythm. Fluidly alternates between candid capture and sudden over-the-shoulder eye contact.']
   ]},
-  {name:'X-Workflow', group:'X Tools', icon:'/images/icons/xworkflow.svg', tag:'Creator Workspace', desc:'Take ideas from topic scouting and drafting to covers and annotated visuals in one local workflow.'},
+  {name:'X-Workflow', group:'X Tools', icon:'/images/icons/xworkflow.svg', tag:'Creator Workspace', desc:'Take ideas from topic scouting and drafting to covers and annotated visuals in one local workflow.', url:'https://x-workflow.vercel.app', cta:'Live App', github:'https://github.com/Tynric/X-Workflow'},
   {name:'Video Creator Studio', group:'Video', icon:'/images/icons/videocreator.svg', tag:'Motion Scenes', desc:'Compose video scenes programmatically — exploring collage animation, physics demos, and chalkboard explainers.'},
   {name:'Codex Video', group:'Video', icon:'/images/icons/codexvideo.svg', tag:'Creative Lab', desc:'Experimental generative video workflows driven directly by Codex.'},
   {name:'My Web', group:'Web', icon:'/images/icons/myweb.svg', tag:'AI Store Demo', desc:'End-to-end interactive storefront prototype from browsing and plan selection to simulated checkout.'},

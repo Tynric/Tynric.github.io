@@ -1,6 +1,6 @@
 import {Children, cloneElement, useLayoutEffect, useRef, useState} from 'react'
 
-export default function Rail({id, heading, children, track, style}){
+export default function Rail({id, heading, children, track, style, fade=false}){
   const strip = useRef(null)
   const [paused, setPaused] = useState(false)
   const [copies, setCopies] = useState(1)
@@ -77,7 +77,7 @@ export default function Rail({id, heading, children, track, style}){
     }
   }, [paused, items.length, track])
 
-  return <section id={id} className="rail" style={style}>
+  return <section id={id} className="rail" style={style} data-fade={fade ? '' : undefined}>
     <div className="pin">{heading}
       <div className={track} ref={strip}>
         {items}

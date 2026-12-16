@@ -9,6 +9,7 @@ import Platforms from './Platforms'
 import LiquidShader from './LiquidShader'
 import {SmoothScroll, MagneticCursor, CurtainPreloader} from './MotionChrome'
 import {name, photos, contact} from './data'
+import {useInkTransition} from './InkTransition'
 import '@fontsource-variable/archivo'
 
 const links = [['home','Home'],['work','Work'],['about','About']]
@@ -145,11 +146,33 @@ const OBLIQUE_SLOTS = [
   {x: 170, y: -30, z: -330, rotateY: -34, rotateX: 8,  rotateZ: 4.5, scale: 0.82, opacity: 0.54}
 ]
 
-function ObliqueCutCard({game, depth, total, isCutting, onCut, onSelect}){
+const CUT_MS = 380
+
+function ObliqueCutCard({game, depth, total, isCutting, onCut, onSelect, entered, settling}){
   const [id, title, , accent] = game
   const cardRef = useRef(null)
   const isFront = depth === 0
   const slot = OBLIQUE_SLOTS[Math.min(depth, OBLIQUE_SLOTS.length - 1)]
+  const pose = {
+    x: slot.x,
+    y: slot.y,
+    z: slot.z,
+    rotateY: slot.rotateY,
+    rotateX: slot.rotateX,
+    rotateZ: slot.rotateZ,
+    scale: slot.scale,
+    opacity: slot.opacity
+  }
+  const waiting = {
+    x: slot.x + 78,
+    y: slot.y + 40,
+    z: slot.z - 90,
+    rotateY: slot.rotateY - 8,
+    rotateX: slot.rotateX + 4,
+    rotateZ: slot.rotateZ + 3,
+    scale: slot.scale * 0.92,
+    opacity: 0
+  }
 
   function onMove(e){
     if(!isFront || e.pointerType !== 'mouse') return
@@ -171,6 +194,20 @@ function ObliqueCutCard({game, depth, total, isCutting, onCut, onSelect}){
     el.style.setProperty('--rx', '0deg')
     el.style.setProperty('--ry', '0deg')
     el.style.setProperty('--holo', '0')
+    el.classList.remove('is-pressed')
+  }
+
+  function onPress(){
+    const el = cardRef.current
+    if(!el) return
+    el.classList.add('is-pressed')
+    el.classList.remove('is-tapped')
+    void el.offsetWidth
+    el.classList.add('is-tapped')
+  }
+
+  function onRelease(){
+    cardRef.current?.classList.remove('is-pressed')
   }
 
   return <motion.div
@@ -190,33 +227,31 @@ function ObliqueCutCard({game, depth, total, isCutting, onCut, onSelect}){
     onClick={() => (isFront ? onCut() : onSelect('bring'))}
     onPointerMove={onMove}
     onPointerLeave={onLeave}
+    onPointerDown={onPress}
+    onPointerUp={onRelease}
+    onPointerCancel={onRelease}
     animate={isCutting ? {
-      x: -260,
-      y: 46,
-      z: 60,
-      rotateY: -44,
-      rotateX: 10,
-      rotateZ: -11,
-      scale: 0.96,
-      opacity: 0.08
-    } : {
-      x: slot.x,
-      y: slot.y,
-      z: slot.z,
-      rotateY: slot.rotateY,
-      rotateX: slot.rotateX,
-      rotateZ: slot.rotateZ,
-      scale: slot.scale,
-      opacity: slot.opacity
-    }}
-    whileHover={!isCutting ? (isFront
+      x: -320,
+      y: 8,
+      z: 140,
+      rotateY: -70,
+      rotateX: 18,
+      rotateZ: -20,
+      scale: 0.86,
+      opacity: 0
+    } : (entered ? pose : waiting)}
+    whileHover={!isCutting && entered ? (isFront
       ? {x: slot.x - 10, rotateY: -15, y: slot.y - 8, scale: 1.03}
       : {y: slot.y - 18, opacity: Math.min(1, slot.opacity + 0.16)}
     ) : undefined}
+    whileTap={!isCutting && entered ? {
+      scale: (isFront ? 1 : slot.scale) * 0.95,
+      rotateZ: isFront ? -6 : slot.rotateZ
+    } : undefined}
     whileDrag={{scale: 1.03, rotateY: -12, cursor: 'grabbing'}}
     transition={isCutting
-      ? {duration: 0.21, ease: [0.36, 0, 0.2, 1]}
-      : {type: 'spring', stiffness: 270, damping: 23, mass: 0.82}
+      ? {duration: CUT_MS / 1000, ease: [0.36, 0, 0.2, 1]}
+      : {type: 'spring', stiffness: 270, damping: 22, mass: 0.82, delay: entered && !settling ? depth * 0.09 : 0}
     }
     role="button"
     tabIndex={0}
@@ -233,15 +268,20 @@ function ObliqueCutCard({game, depth, total, isCutting, onCut, onSelect}){
       <i className="holoFoil" aria-hidden="true"/>
       <i className="holoGlare" aria-hidden="true"/>
       <i className="holoRim" aria-hidden="true"/>
+      <i className="holoAuto" aria-hidden="true"/>
+      <i className="holoSweep" aria-hidden="true"/>
       {id !== 'balatro' && <img draggable="false" className="gameMark" src={'/images/games/' + id + '-logo.webp'} alt="" loading="lazy"/>}
     </div>
   </motion.div>
 }
 
 function Games(){
+  const stageRef = useRef(null)
   const [order, setOrder] = useState([3, 0, 1, 2]) // Balatro in front
   const [cuttingId, setCuttingId] = useState(null)
   const [dragging, setDragging] = useState(false)
+  const [entered, setEntered] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [settling, setSettling] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const cutTimer = useRef(null)
 
   const cutNext = () => {
@@ -252,10 +292,29 @@ function Games(){
       setOrder(prev => [...prev.slice(1), prev[0]])
       setCuttingId(null)
       cutTimer.current = null
-    }, 205)
+    }, CUT_MS)
   }
 
   useEffect(() => () => clearTimeout(cutTimer.current), [])
+
+  useEffect(() => {
+    if(entered) return
+    const el = stageRef.current
+    if(!el) return
+    const io = new IntersectionObserver(([entry]) => {
+      if(!entry.isIntersecting) return
+      setEntered(true)
+      io.disconnect()
+    }, {threshold: 0.12})
+    io.observe(el)
+    return () => io.disconnect()
+  }, [entered])
+
+  useEffect(() => {
+    if(!entered || settling) return
+    const t = setTimeout(() => setSettling(true), 980)
+    return () => clearTimeout(t)
+  }, [entered, settling])
 
   const bringToFront = (idx) => {
     clearTimeout(cutTimer.current)
@@ -270,7 +329,7 @@ function Games(){
 
   // Snappy continuous automatic card cutting every 1.6s (only pauses while actively dragging)
   useEffect(()=>{
-    if(dragging) return
+    if(dragging || !entered) return
     if(matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const id = setInterval(() => {
       setOrder(prev => {
@@ -281,19 +340,21 @@ function Games(){
           setOrder(cur => [...cur.slice(1), cur[0]])
           setCuttingId(null)
           cutTimer.current = null
-        }, 205)
+        }, CUT_MS)
         return prev
       })
-    }, 1600)
+    }, 1680)
     return () => clearInterval(id)
-  }, [dragging])
+  }, [dragging, entered])
 
   const topIdx = order[0]
   const activeGame = games[topIdx]
 
   return <section
     id="games"
-    className="gamesStage"
+    ref={stageRef}
+    data-fade=""
+    className={`gamesStage${cuttingId ? ' is-dealing' : ''}${entered ? ' is-dealt' : ''}`}
     style={{'--games-glow': activeGame[3]}}
   >
     <div className="gamesAura" aria-hidden="true"/>
@@ -341,6 +402,8 @@ function Games(){
               depth={depth}
               total={order.length}
               isCutting={cuttingId === games[gameIdx][0]}
+              entered={entered}
+              settling={settling}
               onCut={cutNext}
               onSelect={(action) => {
                 if(action === 'dragStart') setDragging(true)
@@ -357,6 +420,26 @@ function Games(){
 
 function About(){
   useEffect(()=>{ document.title = 'About · ' + name }, [])
+  useEffect(() => {
+    const root = document.querySelector('.aboutPage')
+    if(!root) return
+    const targets = ['#records', '#works', '#games', '#connect', '.endlinks']
+      .map(sel => root.querySelector(sel))
+      .filter(Boolean)
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+      targets.forEach(el => { el.dataset.revealed = '1' })
+      return
+    }
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if(!entry.isIntersecting) return
+        entry.target.dataset.revealed = '1'
+        io.unobserve(entry.target)
+      })
+    }, {threshold: 0.16, rootMargin: '0px 0px -6% 0px'})
+    targets.forEach(el => io.observe(el))
+    return () => io.disconnect()
+  }, [])
   return <>
     <SmoothScroll/>
     <MagneticCursor/>
@@ -389,7 +472,7 @@ function About(){
       <InkGallery/>
       <Games/>
       <Platforms/>
-      <div className="endlinks">
+      <div className="endlinks" data-fade="">
         <a href="#top" data-magnetic>Back to top ↑</a>
         <a href="/" data-magnetic>Back Home ↗</a>
       </div>
@@ -399,6 +482,7 @@ function About(){
 }
 
 export default function App(){
+  useInkTransition()
   useEffect(()=>{
     const id = location.hash.slice(1)
     if(!id) return
