@@ -156,7 +156,7 @@ export default function Habits(){
 
   return <section id="habits" className="habits" data-fade>
     <div className="habitsHead">
-      <h2 id="habits-title">Habits</h2>
+      <h2 id="habits-title">Personality</h2>
       <button
         type="button"
         className="habitsPause"
