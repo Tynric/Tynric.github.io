@@ -13,7 +13,6 @@ import {name, photos, contact} from './data'
 import {useInkTransition} from './InkTransition'
 import '@fontsource-variable/archivo'
 
-const links = [['home','Home'],['work','Work'],['about','About']]
 const EASE = [0.22, 1, 0.36, 1]
 
 function SplitWord({text, startIndex = 0, italicR = false}){
@@ -68,9 +67,13 @@ function Cover(){
     <header>
       <a className="logo" href="#home" aria-label={name} data-magnetic><Signature/></a>
       <nav>
-        {links.map(([id, label]) => (
-          <a key={id} data-magnetic href={id === 'about' ? '/about' : '#' + id}>{label}</a>
-        ))}
+        <a data-magnetic href="#work">
+          <svg className="navSpark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M7.15 1.1 8 6.05 13.05 6.95 8 7.8 7.15 12.85 6.3 7.8 1.2 6.95 6.3 6.05Z" fill="none" stroke="currentColor" strokeWidth=".8" strokeLinejoin="round"/>
+            <circle cx="12.45" cy="2.45" r=".78" fill="currentColor"/>
+          </svg>
+          Project
+        </a>
       </nav>
       <a className="follow" data-magnetic href="/about">About Me　↗</a>
     </header>
