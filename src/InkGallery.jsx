@@ -56,7 +56,7 @@ export default function InkGallery(){
 
   return <>
     <Rail id="works" fade track="prints" heading={
-      <div className="folioTitle"><h2>Calligraphy</h2><small>WORKS ON PAPER　/　07</small></div>
+      <div className="folioTitle"><h2>Calligraphy</h2></div>
     }>
       {sheets.map((item, i) => (
         <button
