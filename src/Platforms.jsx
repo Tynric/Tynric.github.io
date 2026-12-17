@@ -767,10 +767,8 @@ export default function Platforms(){
   }, [])
 
   function flipBackSelected(){
-    if(selectedCard){
-      flippedSetRef.current.delete(selectedCard.id)
-      setSelectedCard(null)
-    }
+    flippedSetRef.current.clear()
+    setSelectedCard(null)
   }
 
   return <section id="connect" className="ribbonSection" data-fade="">
