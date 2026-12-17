@@ -14,9 +14,9 @@ header,nav,.social,footer,.social a,.social span,small,.row,.tabs{display:flex;a
 header,footer{justify-content:space-between;padding:0 5.5vw}
 header{position:absolute;top:0;left:0;right:0;height:94px;z-index:3}
 .logo{font-size:23px;letter-spacing:-.055em;font-weight:800}
-nav{gap:3.2vw;font-size:14px}
-nav a{display:inline-flex;align-items:center;gap:8px}
-.navSpark{width:13px;height:13px;flex:none}
+nav{position:absolute;left:50%;top:50%;translate:-50% -50%;gap:3.2vw;font-size:14px}
+.navProject{position:relative;display:inline-flex;align-items:center;justify-content:center;font-family:'Bodoni Moda',Georgia,'Times New Roman',serif;font-style:italic;font-weight:600;font-size:clamp(36px,3vw,48px);letter-spacing:.012em;line-height:1}
+.navSpark{position:absolute;left:50%;bottom:calc(100% + 4px);width:14px;height:14px;translate:-50% 0;pointer-events:none}
 nav a:hover,.second:hover{color:#bbd8ff}
 .follow,.pill,.tabs button,.prompt button{border:1px solid #ffffff66;border-radius:40px;padding:13px 22px;font-size:14px;transition:.25s}
 .follow{background:#1113;backdrop-filter:blur(16px)}
@@ -68,7 +68,7 @@ footer{padding-block:50px;flex-wrap:wrap;gap:26px}
 .intro{max-width:46%}.social{gap:12px}.art{right:-8vw}.social span{display:none}
 }
 @media(max-width:760px){
-header{height:66px}.logo{font-size:18px}.follow,.scroll{display:none}nav{position:absolute;top:50%;left:max(calc(44.5vw + 10px + 2.7em),50%);translate:-50% -50%;font-size:13px;gap:16px}
+header{height:auto;min-height:66px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;align-items:center;padding-top:12px;padding-bottom:14px;row-gap:18px}.logo{font-size:18px;justify-self:start}.follow,.scroll{display:none}nav{position:static;left:auto;top:auto;translate:none;justify-self:center;width:max-content;font-size:13px;gap:16px}
 .cover{min-height:max(790px,100svh,143vw);align-items:flex-end}
 .art{width:min(112vw,80svh);min-width:94vw;top:80px;right:-9%;bottom:auto;mask-image:linear-gradient(black 63%,transparent 100%)}
 .atmosphere{inset:-12% -45% 18% -75%}

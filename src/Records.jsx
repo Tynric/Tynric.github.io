@@ -65,7 +65,6 @@ export default function Records(){
     style={{'--record-glow': glow}}
     heading={
       <div className="recordHead">
-        <small>ON ROTATION　/　09</small>
         <h2>Music</h2>
         <div className="equalizer" aria-hidden="true">
           {Array.from({length: 29}, (_, i) => (

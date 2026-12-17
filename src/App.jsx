@@ -12,6 +12,7 @@ import {SmoothScroll, MagneticCursor, CurtainPreloader} from './MotionChrome'
 import {name, photos, contact} from './data'
 import {useInkTransition} from './InkTransition'
 import '@fontsource-variable/archivo'
+import '@fontsource/bodoni-moda/latin-600-italic.css'
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -67,12 +68,12 @@ function Cover(){
     <header>
       <a className="logo" href="#home" aria-label={name} data-magnetic><Signature/></a>
       <nav>
-        <a data-magnetic href="#work">
+        <a className="navProject" data-magnetic href="#work">
           <svg className="navSpark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
             <path d="M7.15 1.1 8 6.05 13.05 6.95 8 7.8 7.15 12.85 6.3 7.8 1.2 6.95 6.3 6.05Z" fill="none" stroke="currentColor" strokeWidth=".8" strokeLinejoin="round"/>
             <circle cx="12.45" cy="2.45" r=".78" fill="currentColor"/>
           </svg>
-          Project
+          <span>Project</span>
         </a>
       </nav>
       <a className="follow" data-magnetic href="/about">About Me　↗</a>
@@ -379,7 +380,6 @@ function Games(){
 
     <div className="gamesDeckLayout">
       <div className="gamesInfo">
-        <small>OFF DUTY　/　0{topIdx + 1} — 04</small>
         <h2>Games</h2>
 
         <AnimatePresence mode="wait">

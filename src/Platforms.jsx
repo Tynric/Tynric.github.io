@@ -775,7 +775,6 @@ export default function Platforms(){
 
   return <section id="connect" className="ribbonSection" data-fade="">
     <div className="ribbonHead">
-      <small>CONNECT　/　07</small>
       <h2>Find me <em>elsewhere.</em></h2>
     </div>
 
