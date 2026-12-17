@@ -7,175 +7,174 @@ const HABITS = [
   '19-shower.jpg', '20-deadline.jpg', '21-beside-bed.jpg'
 ]
 
-// Rail.jsx shelf track (Music): offset += dt * 0.115, with dt in milliseconds.
-const SHELF_SPEED = 0.115
+const count = HABITS.length
+const wrap = n => ((n % count) + count) % count
+const number = i => String(i+1).padStart(2,'0')
+const src = i => '/images/habits/' + HABITS[i]
 
-function placeCards(row){
-  const view = row.getBoundingClientRect()
-  const mid = view.left + view.width * 0.5
-  const reach = Math.max(1, view.width * 0.42)
-  const cards = row.children
-  for(let i = 0; i < cards.length; i++){
-    const card = cards[i]
-    if(card.offsetWidth < 2) continue
-    // Layout position, so the scale itself does not feed back into the measure.
-    const center = view.left + card.offsetLeft - row.scrollLeft + card.offsetWidth * 0.5
-    let t = (center - mid) / reach
-    t = Math.max(-1.2, Math.min(1.2, t))
-    const dist = Math.min(1, Math.abs(t))
-    const emphasis = Math.pow(1 - dist, 1.05)
-    const ry = Math.max(-13, Math.min(13, t * -16))
-    card.style.setProperty('--s', (0.86 + emphasis * 0.26).toFixed(3))
-    card.style.setProperty('--b', (0.88 + emphasis * 0.16).toFixed(3))
-    card.style.setProperty('--c', (0.97 + emphasis * 0.07).toFixed(3))
-    card.style.setProperty('--ry', ry.toFixed(2) + 'deg')
-    card.style.setProperty('--z', (emphasis * 54).toFixed(1) + 'px')
-    card.style.setProperty('--dip', (dist * dist * 16).toFixed(1) + 'px')
-    card.style.setProperty('--shift', (t * -16).toFixed(1) + 'px')
-    card.style.zIndex = String(1 + Math.round(emphasis * 8))
-  }
-}
-
-function Card({name, hidden}){
-  return <figure className="habitCard" data-repeat={hidden ? '' : undefined} aria-hidden={hidden || undefined}>
-    <div className="habitFrame">
-      <img
-        src={'/images/habits/' + name}
-        alt=""
-        draggable="false"
-        width="1280"
-        height="720"
-        decoding="async"
-      />
-    </div>
-  </figure>
+function Controls({step,paused,toggle}){
+  return <div className="filmControls">
+    <button aria-label="Previous frame" onClick={()=>step(-1)}>←</button>
+    {toggle && <button className="filmPause" aria-label={paused?'Play':'Pause'} onClick={toggle}>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d={paused?'M3 1L14 8L3 15Z':'M3 2H6V14H3ZM10 2H13V14H10Z'}/>
+      </svg>
+    </button>}
+    <button aria-label="Next frame" onClick={()=>step(1)}>→</button>
+  </div>
 }
 
 export default function Habits(){
   const strip = useRef(null)
-  const pausedRef = useRef(false)
-  const [paused, setPaused] = useState(false)
-  const [copies, setCopies] = useState(1)
-  pausedRef.current = paused
+  const dialog = useRef(null)
+  const player = useRef({})
+  const [paused,setPaused] = useState(false)
+  const [zoom,setZoom] = useState(null)
 
-  useLayoutEffect(() => {
+  useLayoutEffect(()=>{
     const row = strip.current
+    const cards = [...row.children]
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-    let frame = 0, previous = 0, offset = 0, last = 0, period = 0
-    let held = false, dragging = false, visible = false
-    let originX = 0, originScroll = 0
+    let width, pitch, pos = 0, target = null, velocity = 0
+    let visible = false, drag = null, last = 0, frame = 0
+    const api = player.current
 
-    function measure(){
-      const first = row.children[0]
-      const next = row.children[HABITS.length]
-      if(!first || !next) return
-      period = next.offsetLeft - first.offsetLeft
-      if(period > 0) setCopies(Math.max(1, Math.ceil(row.clientWidth / period)))
+    // Measure once per resize. The tangent of the curve keeps adjacent edges aligned.
+    function paint(){
+      api.active = wrap(Math.round(pos))
+      cards.forEach((card,i)=>{
+        const distance = wrap(i-pos+count/2)-count/2
+        const x = distance*pitch
+        const hidden = Math.abs(x) > width/2 + pitch*.65 && card !== drag?.card
+        if(card.hidden !== hidden) card.hidden = hidden
+        if(hidden) return
+        const t = x / width
+        const bend = reduced.matches ? 0 : width <= 760 ? .095 : .18
+        const y = -bend*t*x
+        const angle = Math.atan(-2*bend*t)
+        card.style.transform = `translate3d(${x}px,${y}px,0) skewY(${angle}rad)`
+        card.style.opacity = 1 - Math.min(.68, t*t*2.4)
+      })
     }
-
-    function play(now){
-      const dt = Math.min(50, now - previous)
-      previous = now
-      const position = row.scrollLeft
-      const delta = position - last
-      if(Math.abs(delta) > 0.75) offset = position
-
-      if(period && !held && !pausedRef.current && !row.matches(':focus-visible')){
-        offset = (offset + dt * SHELF_SPEED) % period
-        row.scrollLeft = offset
-      }
-      last = row.scrollLeft
-      placeCards(row)
-      frame = requestAnimationFrame(play)
+    function resize(){
+      width = row.clientWidth
+      // Use untransformed width even when the nearest card is between frames.
+      pitch = cards.find(card=>!card.hidden).offsetWidth
+      paint()
     }
-
-    function sync(){
-      cancelAnimationFrame(frame)
+    function tick(now){
       frame = 0
-      if(!reduced.matches && visible){
-        offset = last = row.scrollLeft
-        previous = performance.now()
-        frame = requestAnimationFrame(play)
-      }else{
-        placeCards(row)
-      }
+      if(!visible || drag || dialog.current.open) return
+      const dt = Math.min(48,now-last)
+      last = now
+      if(target !== null){
+        pos += (target-pos)*(1-Math.exp(-dt/105))
+        if(Math.abs(target-pos)<.002){pos=target;target=null}
+      }else if(!api.paused && !reduced.matches){
+        velocity += (100/pitch-velocity)*(1-Math.exp(-dt/260))
+        pos += velocity*dt/1000
+      }else return
+      paint()
+      frame = requestAnimationFrame(tick)
     }
-
-    function down(e){
-      held = true
-      if(e.pointerType !== 'mouse' || e.button !== 0) return
-      dragging = true
-      originX = e.clientX
-      originScroll = row.scrollLeft
-      row.classList.add('is-drag')
-      row.setPointerCapture?.(e.pointerId)
+    function wake(){
+      if(frame) return
+      last = performance.now()
+      frame = requestAnimationFrame(tick)
     }
-    function move(e){
-      if(!dragging) return
-      row.scrollLeft = originScroll - (e.clientX - originX)
+    function seek(to){
+      velocity = 0
+      if(reduced.matches){pos=to;target=null;paint()}
+      else {target=to;wake()}
     }
-    function up(){
-      held = false
-      if(!dragging) return
-      dragging = false
-      row.classList.remove('is-drag')
+    api.step = dir=>seek(Math.round(target ?? pos)+dir)
+    api.toggle = value=>{
+      api.paused=value
+      if(value) velocity=0
+      wake()
     }
-    function onScroll(){
-      if(reduced.matches || !visible) placeCards(row)
+    api.center = i=>{
+      pos=i;target=null;velocity=0;paint();wake()
     }
-
-    const size = new ResizeObserver(measure)
+    api.down = e=>{
+      if(e.button!==0 || !e.isPrimary) return
+      drag={card:e.target,id:e.pointerId,x:e.clientX,start:pos,time:e.timeStamp}
+      target=null
+      velocity=0
+      api.moved=false
+      e.target.setPointerCapture(e.pointerId)
+    }
+    api.move = e=>{
+      if(drag?.id!==e.pointerId) return
+      const dx=drag.x-e.clientX
+      if(!api.moved && Math.abs(dx)<6) return
+      api.moved=true
+      const next=drag.start+dx/pitch
+      velocity=Math.max(-4,Math.min(4,(next-pos)*1000/Math.max(10,e.timeStamp-drag.time)))
+      drag.time=e.timeStamp
+      pos=next
+      paint()
+    }
+    api.up = e=>{
+      if(drag?.id!==e.pointerId) return
+      if(e.timeStamp-drag.time>90 || e.type==='pointercancel') velocity=0
+      drag=null
+      if(api.moved && (api.paused || reduced.matches)) seek(Math.round(pos))
+      wake()
+    }
+    const size=new ResizeObserver(resize)
     size.observe(row)
-    if(row.firstElementChild) size.observe(row.firstElementChild)
-    const viewport = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
-      sync()
-    })
+    const viewport=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake()})
     viewport.observe(row)
-    row.addEventListener('pointerdown', down)
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-    window.addEventListener('pointercancel', up)
-    reduced.addEventListener('change', sync)
-    row.addEventListener('scroll', onScroll, {passive: true})
-    measure()
-    placeCards(row)
-
-    return () => {
+    reduced.addEventListener('change',wake)
+    resize()
+    return ()=>{
       cancelAnimationFrame(frame)
       size.disconnect()
       viewport.disconnect()
-      row.removeEventListener('pointerdown', down)
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', up)
-      reduced.removeEventListener('change', sync)
-      row.removeEventListener('scroll', onScroll)
+      reduced.removeEventListener('change',wake)
     }
-  }, [])
+  },[])
 
+  function open(i){
+    setZoom(i)
+    dialog.current.showModal()
+  }
+  const step=dir=>player.current.step(dir)
+  const flip=dir=>setZoom(i=>wrap(i+dir))
+  function arrows(e,move){
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault()
+      move(e.key==='ArrowLeft'?-1:1)
+    }
+  }
   return <section id="habits" className="habits" data-fade>
     <div className="habitsHead">
       <h2 id="habits-title">Personality</h2>
-      <button
-        type="button"
-        className="habitsPause"
-        aria-pressed={paused}
-        onClick={() => setPaused(value => !value)}
-      >
-        {paused ? 'Resume' : 'Pause'}
-      </button>
+      <Controls step={step} paused={paused} toggle={()=>{player.current.toggle(!paused);setPaused(!paused)}}/>
     </div>
-    <div
-      className="habitsTrack"
-      ref={strip}
-      tabIndex={0}
-      aria-labelledby="habits-title"
-    >
-      {HABITS.map(name => <Card key={name} name={name}/>)}
-      {Array.from({length: copies}, (_, copy) => HABITS.map(name => (
-        <Card key={copy + '-' + name} name={name} hidden/>
-      )))}
+    <div className="habitsTrack" ref={strip} role="group" aria-labelledby="habits-title" tabIndex={0}
+      onKeyDown={e=>{
+        arrows(e,step)
+        if(e.key==='Enter' && e.target===strip.current) open(player.current.active)
+      }}
+      onPointerDown={e=>player.current.down(e)} onPointerMove={e=>player.current.move(e)}
+      onPointerUp={e=>player.current.up(e)} onPointerCancel={e=>player.current.up(e)}>
+      {HABITS.map((name,i)=><button key={name} className="habitCard" tabIndex={-1}
+        aria-label={'View frame '+number(i)} onClick={e=>{
+          if(!e.detail || !player.current.moved) open(i)
+        }}>
+        <img src={src(i)} alt="" draggable="false" decoding="async"/>
+      </button>)}
     </div>
+    <dialog className="filmViewer" ref={dialog} aria-label="Personality" onKeyDown={e=>arrows(e,flip)}
+      onClose={()=>{player.current.center(zoom);setZoom(null);strip.current.focus({preventScroll:true})}}
+      onClick={e=>{if(e.target===dialog.current) dialog.current.close()}}>
+      {zoom!==null && <>
+        <button className="filmClose" aria-label="Close" onClick={()=>dialog.current.close()}>×</button>
+        <img key={zoom} src={src(zoom)} alt={'Personality '+number(zoom)}/>
+        <div className="filmBar">{number(zoom)} / {count}<Controls step={flip}/></div>
+      </>}
+    </dialog>
   </section>
 }
