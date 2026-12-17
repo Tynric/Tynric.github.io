@@ -67,7 +67,7 @@ export default function InkGallery(){
           aria-label={`Inspect piece 0${i + 1} · ${item[5]}`}
         >
           <Sheet item={item}/>
-          <span className="caption">0{i + 1}<span>⤢</span></span>
+          <span className="caption" aria-hidden="true">⤢</span>
         </button>
       ))}
     </Rail>
@@ -85,7 +85,6 @@ export default function InkGallery(){
     >
       <div className="readerBar">
         <button aria-label="Previous" onClick={() => advance(-1)}>←</button>
-        <span>{current ? '0' + (page + 1) + ' / 07' : ''}</span>
         <button aria-label="Next" onClick={() => advance(1)}>→</button>
         <button aria-label="Zoom out" disabled={zoom === 1} onClick={() => resize(zoom - 0.5)}>−</button>
         <button aria-label="Fit to window" onClick={() => resize(1)}>{zoom * 100}%</button>

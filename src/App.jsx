@@ -156,6 +156,7 @@ const CUT_MS = 380
 function ObliqueCutCard({game, depth, total, isCutting, onCut, onSelect, entered, settling}){
   const [id, title, , accent] = game
   const cardRef = useRef(null)
+  const press = useRef(null)
   const isFront = depth === 0
   const slot = OBLIQUE_SLOTS[Math.min(depth, OBLIQUE_SLOTS.length - 1)]
   const pose = {
@@ -202,13 +203,31 @@ function ObliqueCutCard({game, depth, total, isCutting, onCut, onSelect, entered
     el.classList.remove('is-pressed')
   }
 
-  function onPress(){
+  function onPress(e){
     const el = cardRef.current
     if(!el) return
     el.classList.add('is-pressed')
     el.classList.remove('is-tapped')
     void el.offsetWidth
     el.classList.add('is-tapped')
+    const pointerId = e.nativeEvent?.pointerId ?? e.pointerId
+    if(!isFront || pointerId == null || press.current) return
+    const startX = e.clientX
+    const startY = e.clientY
+    const startT = e.timeStamp
+    function finish(ev){
+      if(ev.pointerId !== pointerId) return
+      window.removeEventListener('pointerup', finish)
+      el.classList.remove('is-pressed')
+      press.current = null
+      const dx = ev.clientX - startX
+      const dy = ev.clientY - startY
+      const speed = Math.abs(dx) / Math.max(16, ev.timeStamp - startT)
+      const sideways = Math.abs(dx) > Math.abs(dy) * 1.2
+      if(sideways && (Math.abs(dx) > 56 || (Math.abs(dx) > 28 && speed > 0.55))) onCut()
+    }
+    press.current = pointerId
+    window.addEventListener('pointerup', finish)
   }
 
   function onRelease(){
@@ -223,13 +242,8 @@ function ObliqueCutCard({game, depth, total, isCutting, onCut, onSelect, entered
     dragConstraints={{left: 0, right: 0}}
     dragElastic={0.62}
     onDragStart={() => onSelect('dragStart')}
-    onDragEnd={(_, info) => {
-      onSelect('dragEnd')
-      if(Math.abs(info.offset.x) > 55 || Math.abs(info.velocity.x) > 320){
-        onCut()
-      }
-    }}
-    onClick={() => (isFront ? onCut() : onSelect('bring'))}
+    onDragEnd={() => onSelect('dragEnd')}
+    onClick={() => { if(!isFront) onSelect('bring') }}
     onPointerMove={onMove}
     onPointerLeave={onLeave}
     onPointerDown={onPress}
@@ -264,7 +278,7 @@ function ObliqueCutCard({game, depth, total, isCutting, onCut, onSelect, entered
     onKeyDown={e => {
       if(e.key === 'Enter' || e.key === ' '){
         e.preventDefault()
-        isFront ? onCut() : onSelect('bring')
+        if(!isFront) onSelect('bring')
       }
     }}
   >
