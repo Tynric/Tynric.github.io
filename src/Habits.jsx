@@ -122,16 +122,30 @@ export default function Habits(){
       if(api.moved && (api.paused || reduced.matches)) seek(Math.round(pos))
       wake()
     }
+    function onWheel(e){
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? (width || row.clientWidth) : 1
+      const dx = e.deltaX * unit
+      const dy = e.deltaY * unit
+      if(Math.abs(dx) <= Math.abs(dy) || Math.abs(dx) < 0.5 || !pitch) return
+      e.preventDefault()
+      target = null
+      velocity = 0
+      pos += dx / pitch
+      paint()
+      wake()
+    }
     const size=new ResizeObserver(resize)
     size.observe(row)
     const viewport=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake()})
     viewport.observe(row)
+    row.addEventListener('wheel', onWheel, {passive: false})
     reduced.addEventListener('change',wake)
     resize()
     return ()=>{
       cancelAnimationFrame(frame)
       size.disconnect()
       viewport.disconnect()
+      row.removeEventListener('wheel', onWheel)
       reduced.removeEventListener('change',wake)
     }
   },[])

@@ -19,9 +19,9 @@
 body:has(.reader[open]){overflow:hidden}
 .reader .readerBar{height:64px;padding:0 3vw;justify-content:center;gap:1vw;background:#202122;font-size:14px}
 .readerBar button{padding:10px;min-width:34px;font-size:18px}
-.readerBar button:nth-child(5){font:14px monospace}
+.readerBar button:nth-child(4){font:14px monospace}
 .readerBar button:disabled{opacity:.3}
-.readerBar button:nth-child(4){margin-left:auto}
+.readerBar button:nth-child(3){margin-left:auto}
 .readerBar button:last-child{margin-left:auto;font-size:26px}
 .reader .viewPort{width:100%;height:calc(100dvh - 64px);overflow:auto;overscroll-behavior:contain;display:flex;align-items:flex-start;padding:0}
 .viewPort canvas,.viewPort .sheet{margin:auto;flex:none;width:calc(min(94vw,(100dvh - 96px) * var(--ratio,1.699))*var(--zoom))}
