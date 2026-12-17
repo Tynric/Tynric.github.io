@@ -427,7 +427,7 @@ function About(){
   useEffect(() => {
     const root = document.querySelector('.aboutPage')
     if(!root) return
-    const targets = ['#records', '#works', '#habits', '#games', '#connect', '.endlinks']
+    const targets = ['#habits', '#records', '#works', '#games', '#connect', '.endlinks']
       .map(sel => root.querySelector(sel))
       .filter(Boolean)
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -472,9 +472,9 @@ function About(){
           <Contact/>
         </motion.section>
       </div>
+      <Habits/>
       <Records/>
       <InkGallery/>
-      <Habits/>
       <Games/>
       <Platforms/>
       <div className="endlinks" data-fade="">

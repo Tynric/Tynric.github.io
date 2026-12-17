@@ -19,7 +19,7 @@ nav{position:absolute;left:50%;top:50%;translate:-50% -50%;gap:3.2vw;font-size:1
 .navSpark{position:absolute;left:50%;bottom:calc(100% + 4px);width:14px;height:14px;translate:-50% 0;pointer-events:none}
 nav a:hover,.second:hover{color:#bbd8ff}
 .follow,.pill,.tabs button,.prompt button{border:1px solid #ffffff66;border-radius:40px;padding:13px 22px;font-size:14px;transition:.25s}
-.follow{background:#1113;backdrop-filter:blur(16px)}
+.follow{background:#1113;backdrop-filter:blur(16px);padding:15px 26px;font-size:18px}
 .follow:hover,.pill,.tabs button[aria-pressed=true],.prompt button:hover{background:white;color:#08090c}
 .art{position:absolute;width:min(67vw,94svh);min-width:54vw;bottom:0;right:-4vw;aspect-ratio:1;transform-origin:50% 29%;transform:translate(var(--drift),calc(var(--progress)*20%)) scale(calc(1 + var(--progress)*.32));transition:transform .18s ease-out;animation:appear 1.2s both}
 .art img{width:100%;display:block}
