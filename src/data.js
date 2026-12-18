@@ -1,17 +1,166 @@
 export const name = 'Tynric_Carter'
 
 export const projects = [
-  {name:'Tynk', group:'Agent', tag:'In Progress · Multi-Agent Chat', icon:'/images/tynk-icon.png', desc:'Bring multiple AI agents to one roundtable — delegate tasks, debate approaches, and let another agent review the final call.', image:'/images/tynk.png'},
-  {name:'X-Copilot', group:'X Tools', icon:'/images/copilot.png', image:'/images/copilot.png', tag:'Chrome Web Store · v1.2.2', desc:'Decode X slang and thread context in one click, and draft sharp, context-aware US English replies right inside the composer.', url:'https://chromewebstore.google.com/detail/x-copilot/mpokhmfdppiokdijmmighhcelakngahf', cta:'Chrome Web Store', github:'https://github.com/Tynric/Xtranslation'},
-  {name:'ReelCraft Studio', group:'Video', icon:'/images/icons/reelcraft.svg', tag:'Storyboard · Prompts', desc:'Deconstruct reference videos, structure storyboards, extract key frames, and export production-ready camera prompts.', prompts:[
-    ['Front POV', 'First-person front-facing smartphone camera: the viewer becomes the lens itself while the subject interacts directly with the frame. Natural handheld micro-shake, realistic inertia when leaning in or lowering the phone, and subtle compositional drift.'],
-    ['Rear Follow', 'First-person eye-level handheld tracking shot from behind, carrying subtle footsteps and breathing rhythm. Fluidly alternates between candid capture and sudden over-the-shoulder eye contact.']
-  ]},
-  {name:'X-Workflow', group:'X Tools', icon:'/images/icons/xworkflow.svg', tag:'Creator Workspace', desc:'Take ideas from topic scouting and drafting to covers and annotated visuals in one local workflow.', url:'https://x-workflow.vercel.app', cta:'Live App', github:'https://github.com/Tynric/X-Workflow'},
-  {name:'Video Creator Studio', group:'Video', icon:'/images/icons/videocreator.svg', tag:'Motion Scenes', desc:'Compose video scenes programmatically — exploring collage animation, physics demos, and chalkboard explainers.'},
-  {name:'Codex Video', group:'Video', icon:'/images/icons/codexvideo.svg', tag:'Creative Lab', desc:'Experimental generative video workflows driven directly by Codex.'},
-  {name:'My Web', group:'Web', icon:'/images/icons/myweb.svg', tag:'AI Store Demo', desc:'End-to-end interactive storefront prototype from browsing and plan selection to simulated checkout.'},
-  {name:'Distill', group:'Agent', icon:'/images/icons/distill.svg', tag:'Style Lab', desc:'Distill distinctive voice, rhythm, and writing patterns straight from raw creative samples.'},
+  {
+    name: 'Tynk',
+    group: 'Agent',
+    tag: 'In Progress · Multi-Agent Chat',
+    brief: 'Multi-agent roundtable workspace',
+    icon: '/images/tynk-icon.png',
+    desc: 'Bring multiple AI agents into one shared roundtable — delegate tasks, debate approaches, and let another agent review the final call.',
+    image: '/images/tynk.png',
+    features: [
+      {
+        title: 'Multi-Agent Roundtable',
+        desc: 'Run specialized agents side by side in a single thread instead of juggling separate chats.',
+        image: '/images/tynk.png'
+      },
+      {
+        title: 'Role-Based Delegation',
+        desc: 'Assign distinct planner, builder, and reviewer roles so each step gets checked before shipping.'
+      },
+      {
+        title: 'Unified Decision Log',
+        desc: 'Keep reasoning, counter-arguments, and the final synthesized verdict in one clean view.'
+      }
+    ]
+  },
+  {
+    name: 'X-Copilot',
+    group: 'X Tools',
+    tag: 'Chrome Web Store · v1.2.2',
+    brief: 'X slang decoder & inline reply copilot',
+    icon: '/images/copilot.png',
+    desc: 'Decode X slang and thread context in one click, and draft sharp, context-aware US English replies right inside the composer.',
+    downloadUrl: 'https://chromewebstore.google.com/detail/x-copilot/mpokhmfdppiokdijmmighhcelakngahf',
+    downloadLabel: 'Install Chrome Extension',
+    github: 'https://github.com/Tynric/Xtranslation',
+    features: [
+      {
+        title: '1-Click Slang & Context Decode',
+        desc: 'Break down X-native slang, sarcasm, and thread nuance without leaving your timeline.'
+      },
+      {
+        title: 'Inline Reply Polish (Alt + T)',
+        desc: 'Turn rough thoughts into natural, tone-matched English replies directly inside the reply box.'
+      },
+      {
+        title: 'Multi-Model & Zero Data Collection',
+        desc: 'Bring your own DeepSeek, OpenAI, Gemini, Groq, or local Ollama key with zero tracking.'
+      }
+    ]
+  },
+  {
+    name: 'ReelCraft Studio',
+    group: 'Video',
+    tag: 'Storyboard · Prompts',
+    brief: 'Video storyboard & camera prompts',
+    icon: '/images/icons/reelcraft.svg',
+    desc: 'Deconstruct reference videos, structure storyboards, extract key frames, and export production-ready camera prompts.',
+    features: [
+      {
+        title: 'Reference Video Breakdown',
+        desc: 'Split reference clips into clean shot beats and extract key frames automatically.'
+      },
+      {
+        title: 'Camera Movement Presets',
+        desc: 'Generate structured front-POV, tracking, and handheld prompts ready for video models.'
+      }
+    ]
+  },
+  {
+    name: 'X-Workflow',
+    group: 'X Tools',
+    tag: 'Creator Workspace',
+    brief: 'Local X content creation suite',
+    icon: '/images/icons/xworkflow.svg',
+    desc: 'Take ideas from topic scouting and drafting to covers and annotated visuals in one local workflow.',
+    websiteUrl: 'https://x-workflow.vercel.app',
+    websiteLabel: 'Visit Website',
+    github: 'https://github.com/Tynric/X-Workflow',
+    features: [
+      {
+        title: 'Topic Scouting & Drafting',
+        desc: 'Capture angles, structure threads, and refine hooks in a focused local workspace.'
+      },
+      {
+        title: 'Covers & Annotated Visuals',
+        desc: 'Produce clean post covers and annotated callout graphics alongside your copy.'
+      }
+    ]
+  },
+  {
+    name: 'Video Creator Studio',
+    group: 'Video',
+    tag: 'Motion Scenes',
+    brief: 'Programmatic motion scene studio',
+    icon: '/images/icons/videocreator.svg',
+    desc: 'Compose video scenes programmatically — exploring collage animation, physics demos, and chalkboard explainers.',
+    features: [
+      {
+        title: 'Code-Driven Scene Composition',
+        desc: 'Author repeatable motion timelines, transitions, and camera cues directly in code.'
+      },
+      {
+        title: 'Visual Explainer Templates',
+        desc: 'Switch between collage cuts, physics simulations, and chalkboard diagram styles.'
+      }
+    ]
+  },
+  {
+    name: 'Codex Video',
+    group: 'Video',
+    tag: 'Creative Lab',
+    brief: 'Codex-driven generative video lab',
+    icon: '/images/icons/codexvideo.svg',
+    desc: 'Experimental generative video workflows driven directly by Codex.',
+    features: [
+      {
+        title: 'Prompt-to-Pipeline Generation',
+        desc: 'Orchestrate multi-step generative video experiments directly from agentic scripts.'
+      },
+      {
+        title: 'Rapid Style Iteration',
+        desc: 'Compare motion seeds, pacing, and visual treatments across fast local runs.'
+      }
+    ]
+  },
+  {
+    name: 'My Web',
+    group: 'Web',
+    tag: 'AI Store Demo',
+    brief: 'Interactive AI storefront prototype',
+    icon: '/images/icons/myweb.svg',
+    desc: 'End-to-end interactive storefront prototype from browsing and plan selection to simulated checkout.',
+    features: [
+      {
+        title: 'Product Discovery & Plan Picker',
+        desc: 'Browse offerings and compare tiers with responsive state updates.'
+      },
+      {
+        title: 'Simulated Checkout Flow',
+        desc: 'Walk through cart review, order summary, and confirmation end to end.'
+      }
+    ]
+  },
+  {
+    name: 'Distill',
+    group: 'Agent',
+    tag: 'Style Lab',
+    brief: 'Writing voice & style distillation',
+    icon: '/images/icons/distill.svg',
+    desc: 'Distill distinctive voice, rhythm, and writing patterns straight from raw creative samples.',
+    features: [
+      {
+        title: 'Voice Pattern Extraction',
+        desc: 'Analyze cadence, vocabulary, and structural habits from raw writing samples.'
+      },
+      {
+        title: 'Reusable Style Profiles',
+        desc: 'Export compact style instructions that keep generated drafts sounding unmistakably yours.'
+      }
+    ]
+  }
 ]
 
 export const photos = []

@@ -84,42 +84,49 @@ void main() {
   float beamTex = 0.55 + 0.45 * fbm(vec2(beamSpace.x * 5.0 + t * 0.4, beamSpace.y * 1.2));
   float beams = (beam1 + beam2) * beamTex * smoothstep(-0.6, 0.7, uv.y);
 
-  // Key studio halo anchored behind the B&W portrait
-  vec2 haloPos = vec2(0.72, 0.55);
-  vec2 dHalo = (uv - haloPos) * vec2(aspect.x * 0.72, 1.0);
-  float halo = exp(-dot(dHalo, dHalo) * 2.6);
+  // Key studio halo softly anchored behind the B&W portrait on the right
+  vec2 haloPos = vec2(0.74, 0.53);
+  vec2 dHalo = (uv - haloPos) * vec2(aspect.x * 0.74, 1.0);
+  float halo = exp(-dot(dHalo, dHalo) * 2.8);
 
-  // Interactive bright silver-ice cursor spotlight
-  float cursorFlare = exp(-md * md * 5.5) * 0.75;
+  // Balanced interactive cursor sheen (luminous silver without glaring white blowout)
+  float cursorFlare = exp(-md * md * 5.6) * 0.56;
 
-  // Monochrome luxury palette with crisp icy-silver highlights
-  vec3 obsidian = vec3(0.025, 0.029, 0.040);
-  vec3 steel    = vec3(0.14, 0.17, 0.23);
-  vec3 silver   = vec3(0.62, 0.70, 0.82);
-  vec3 iceWhite = vec3(0.94, 0.97, 1.00);
+  // Balanced studio silver-charcoal palette (luminous silk folds, restrained cool tint)
+  vec3 obsidian = vec3(0.034, 0.038, 0.045);
+  vec3 charcoal = vec3(0.132, 0.145, 0.168);
+  vec3 slate    = vec3(0.38, 0.42, 0.48);
+  vec3 mist     = vec3(0.70, 0.74, 0.80);
 
   vec3 col = obsidian;
-  col = mix(col, steel, clamp(f * 0.72 + halo * 0.55, 0.0, 1.0));
-  col += silver * (chrome * 0.34 + beams * 0.32 + halo * 0.44);
-  col += iceWhite * (specular * (0.28 + halo * 0.45) + cursorFlare * (0.30 + chrome * 0.65) + beams * chrome * 0.28);
+  col = mix(col, charcoal, clamp(f * 0.72 + halo * 0.42, 0.0, 1.0));
+  col += slate * (chrome * 0.30 + beams * 0.21 + halo * 0.28);
+  col += mist * (specular * (0.20 + halo * 0.25) + cursorFlare * (0.22 + chrome * 0.38) + beams * chrome * 0.16);
 
   // Subtle floating studio dust sparkles
   vec2 grid = floor(uv * vec2(85.0, 50.0));
   vec2 cell = fract(uv * vec2(85.0, 50.0)) - 0.5;
   float h = hash(grid);
-  if (h > 0.972) {
+  if (h > 0.973) {
     float twinkle = 0.5 + 0.5 * sin(u_time * (2.0 + h * 5.0) + h * 40.0);
-    float spark = exp(-dot(cell, cell) * 58.0) * twinkle * (0.35 + halo * 0.65);
-    col += iceWhite * spark * 0.85;
+    float spark = exp(-dot(cell, cell) * 58.0) * twinkle * (0.32 + halo * 0.58);
+    col += mist * spark * 0.60;
   }
 
+  // Gentle left-side shadow contrast so silver hero typography stays crisp
+  float leftDepth = 0.74 + 0.26 * smoothstep(0.02, 0.52, uv.x);
+  col *= leftDepth;
+
+  // Soft highlight shoulder to prevent harsh white blowout
+  col = col / (1.0 + col * 0.28);
+
   // Fine cinema film grain
-  float grain = (hash(gl_FragCoord.xy + fract(u_time) * 100.0) - 0.5) * 0.032;
+  float grain = (hash(gl_FragCoord.xy + fract(u_time) * 100.0) - 0.5) * 0.026;
   col += grain;
 
   // Seamless blend into #090a0c at bottom edge
   float vig = smoothstep(0.0, 0.24, uv.y);
-  col = mix(vec3(0.035, 0.039, 0.047), col, vig);
+  col = mix(vec3(0.032, 0.034, 0.038), col, vig);
 
   gl_FragColor = vec4(col, 1.0);
 }
