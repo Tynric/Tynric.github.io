@@ -1,20 +1,116 @@
 import {useEffect} from 'react'
 
-// Home ↔ about ink spread. The existing curtain view-transition stays in
-// place for history navigations; link clicks cover the live page in ink,
-// then reveal the next page from the same point.
-const INK = '#08090c'
-const SILVER = 'rgba(214, 224, 238, 0.5)'
-const DROPS = [
-  {ang: 0.55, spread: 0.72, size: 0.2, delay: 0.04, seed: 3.1},
-  {ang: 2.25, spread: 0.64, size: 0.16, delay: 0.1, seed: 7.4},
-  {ang: 3.55, spread: 0.8, size: 0.13, delay: 0.16, seed: 5.2},
-  {ang: 4.85, spread: 0.58, size: 0.18, delay: 0.08, seed: 9.6},
-  {ang: 1.35, spread: 0.46, size: 0.09, delay: 0.2, seed: 2.2}
-]
-
+// GPU-accelerated WebGL Organic Sumi-e Capillary Ink-Bleed Page Transition
+// Covers the live page in branching sumi-e ink from the exact click origin,
+// then organically recedes on the destination page.
 let revealStarted = false
 let covering = false
+
+const VERT = `
+attribute vec2 a_pos;
+varying vec2 v_uv;
+void main() {
+  v_uv = a_pos * 0.5 + 0.5;
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}
+`
+
+const FRAG = `
+precision highp float;
+varying vec2 v_uv;
+uniform vec2 u_res;
+uniform vec2 u_origin;
+uniform float u_progress;
+uniform float u_mode; // 0.0 = cover, 1.0 = reveal
+
+float hash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.52;
+  mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+  for (int i = 0; i < 5; i++) {
+    v += a * noise(p);
+    p = rot * p * 2.04 + vec2(4.2, 1.7);
+    a *= 0.49;
+  }
+  return v;
+}
+
+void main() {
+  vec2 aspect = vec2(u_res.x / max(u_res.y, 1.0), 1.0);
+  vec2 p = v_uv * aspect;
+  vec2 o = u_origin * aspect;
+
+  // Max reach from click origin to farthest screen corner
+  float maxReach = max(
+    max(length(o), length(o - vec2(aspect.x, 0.0))),
+    max(length(o - vec2(0.0, 1.0)), length(o - aspect))
+  );
+
+  vec2 rel = p - o;
+  float dist = length(rel);
+  float ang = atan(rel.y, rel.x);
+
+  // Domain-warped organic sumi-e capillary tendrils
+  vec2 warp = vec2(
+    fbm(p * 3.8 + vec2(1.7, 9.2)),
+    fbm(p * 3.8 + vec2(8.3, 2.8))
+  );
+  float paperFiber = fbm(p * 7.2 + warp * 1.45);
+  float tendrils = fbm(vec2(ang * 2.8 + paperFiber * 1.6, dist * 3.2 - u_progress * 1.4));
+
+  // Smooth nonlinear expansion curve
+  float t = clamp(u_progress, 0.0, 1.0);
+  float eased = t < 0.5
+    ? 2.0 * t * t
+    : 1.0 - pow(-2.0 * t + 2.0, 2.0) * 0.5;
+
+  float radius = eased * (maxReach + 0.55) - 0.12;
+  float edgeNoise = (paperFiber - 0.5) * 0.34 + (tendrils - 0.5) * 0.22;
+  float field = (dist + edgeNoise) - radius;
+
+  // Feathered capillary ink edge + subtle shimmering silver meniscus rim
+  float inkMask = 1.0 - smoothstep(-0.045, 0.045, field);
+  float rimGlow = exp(-pow(field * 26.0, 2.0)) * (1.0 - smoothstep(0.88, 1.0, t)) * smoothstep(0.0, 0.08, t);
+
+  // Ensure full coverage/clear at boundaries
+  if (t > 0.97) inkMask = 1.0;
+
+  vec3 deepInk = vec3(0.031, 0.035, 0.047); // #08090c
+  vec3 silverRim = vec3(0.76, 0.80, 0.86);
+  float grain = (hash(gl_FragCoord.xy + t * 50.0) - 0.5) * 0.025;
+
+  if (u_mode < 0.5) {
+    // COVER mode: ink bleeds outward from click origin to cover page
+    vec3 col = deepInk + silverRim * rimGlow * 0.42 + grain;
+    float alpha = clamp(inkMask + rimGlow * 0.38, 0.0, 1.0);
+    gl_FragColor = vec4(col, alpha);
+  } else {
+    // REVEAL mode: dark ink sheet opens outward from click origin to reveal new page
+    float remain = 1.0 - inkMask;
+    if (t > 0.97) remain = 0.0;
+    vec3 col = deepInk + silverRim * rimGlow * 0.48 + grain;
+    float alpha = clamp(remain + rimGlow * 0.32, 0.0, 1.0);
+    gl_FragColor = vec4(col, alpha);
+  }
+}
+`
 
 function prefersReducedMotion(){
   return matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -32,158 +128,114 @@ function isHomeAboutSwap(fromPath, toPath){
   return (from === '/' || from === '/about') && (to === '/' || to === '/about')
 }
 
-function ease(t){
-  return Math.pow(Math.min(1, Math.max(0, t)), 1.85)
-}
-
-function hash(n){
-  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123
-  return x - Math.floor(x)
-}
-
-function noise(v){
-  const i = Math.floor(v)
-  const f = v - i
-  const u = f * f * (3 - 2 * f)
-  return hash(i) + (hash(i + 1) - hash(i)) * u
-}
-
-function traceBlob(ctx, x, y, radius, seed, wobble){
-  const steps = 110
-  ctx.beginPath()
-  for(let i = 0; i <= steps; i++){
-    const a = (i / steps) * Math.PI * 2
-    const n = noise(seed + a * 2.15)
-    const n2 = noise(seed * 1.8 + a * 5.4)
-    const r = Math.max(0, radius * (1 + (n - 0.5) * wobble + (n2 - 0.5) * wobble * 0.55))
-    const px = x + Math.cos(a) * r
-    const py = y + Math.sin(a) * r
-    if(i === 0) ctx.moveTo(px, py)
-    else ctx.lineTo(px, py)
-  }
-  ctx.closePath()
-}
-
-function dropT(t, delay){
-  if(t <= delay) return 0
-  return ease((t - delay) / (1 - delay))
-}
-
-function reach(w, h, ox, oy){
-  return Math.hypot(Math.max(ox, w - ox), Math.max(oy, h - oy)) * 1.46
-}
-
-function paint(ctx, w, h, ox, oy, t, mode){
-  const R = Math.max(1.2, ease(Math.min(1, t)) * reach(w, h, ox, oy))
-  ctx.clearRect(0, 0, w, h)
-
-  if(mode === 'reveal'){
-    ctx.globalCompositeOperation = 'source-over'
-    ctx.filter = 'none'
-    ctx.fillStyle = INK
-    ctx.fillRect(0, 0, w, h)
-  }
-
-  ctx.save()
-  if(mode === 'reveal') ctx.globalCompositeOperation = 'destination-out'
-  ctx.filter = 'blur(18px)'
-  if(mode === 'cover'){
-    ctx.fillStyle = SILVER
-    traceBlob(ctx, ox, oy, R * 1.04, 2.4, 0.16)
-    ctx.fill()
-  }
-  ctx.fillStyle = mode === 'reveal' ? '#000' : INK
-  traceBlob(ctx, ox, oy, R, 2.4, 0.14)
-  ctx.fill()
-  for(const d of DROPS){
-    const local = dropT(t, d.delay)
-    if(local <= 0) continue
-    const dist = R * d.spread
-    traceBlob(
-      ctx,
-      ox + Math.cos(d.ang) * dist,
-      oy + Math.sin(d.ang) * dist,
-      R * d.size * local,
-      d.seed,
-      0.4
-    )
-    ctx.fill()
-  }
-  ctx.restore()
-
-  if(mode === 'cover'){
-    ctx.globalCompositeOperation = 'source-over'
-    ctx.filter = 'none'
-    ctx.fillStyle = INK
-    traceBlob(ctx, ox, oy, R * 0.9, 2.4, 0.1)
-    ctx.fill()
-    if(t > 0.985) ctx.fillRect(0, 0, w, h)
-    ctx.save()
-    ctx.filter = 'blur(16px)'
-    ctx.strokeStyle = 'rgba(226, 234, 244, 0.38)'
-    ctx.lineWidth = Math.max(6, R * 0.02)
-    traceBlob(ctx, ox, oy, R * 1.01, 2.4, 0.14)
-    ctx.stroke()
-    ctx.restore()
-    return
-  }
-
-  ctx.save()
-  ctx.globalCompositeOperation = 'source-atop'
-  ctx.filter = 'blur(7px)'
-  ctx.strokeStyle = 'rgba(226, 234, 244, 0.42)'
-  ctx.lineWidth = Math.max(10, R * 0.018)
-  traceBlob(ctx, ox, oy, R * 0.98, 2.4, 0.14)
-  ctx.stroke()
-  ctx.restore()
-  if(t > 0.985) ctx.clearRect(0, 0, w, h)
-}
-
-function play(origin, mode, onDone){
+function playWebGL(origin, mode, onDone){
   const canvas = document.createElement('canvas')
   canvas.className = 'inkBleed'
   canvas.setAttribute('aria-hidden', 'true')
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
   const w = Math.max(1, window.innerWidth)
   const h = Math.max(1, window.innerHeight)
   canvas.width = Math.floor(w * dpr)
   canvas.height = Math.floor(h * dpr)
   canvas.style.cssText = `position:fixed;inset:0;width:100%;height:100%;z-index:10080;pointer-events:${mode === 'cover' ? 'auto' : 'none'};background:transparent`
-  const ctx = canvas.getContext('2d')
-  if(!ctx){
-    if(mode === 'reveal') document.documentElement.classList.remove('ink-reveal')
-    if(mode === 'cover') onDone()
-    return () => {}
+
+  const gl = canvas.getContext('webgl', {alpha: true, premultipliedAlpha: false, antialias: false})
+  if(!gl) return null
+
+  function compile(type, src){
+    const s = gl.createShader(type)
+    gl.shaderSource(s, src)
+    gl.compileShader(s)
+    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
+      gl.deleteShader(s)
+      return null
+    }
+    return s
   }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+
+  const vs = compile(gl.VERTEX_SHADER, VERT)
+  const fs = compile(gl.FRAGMENT_SHADER, FRAG)
+  if(!vs || !fs) return null
+
+  const prog = gl.createProgram()
+  gl.attachShader(prog, vs)
+  gl.attachShader(prog, fs)
+  gl.linkProgram(prog)
+  if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null
+
+  gl.useProgram(prog)
+  const buf = gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW)
+  const pos = gl.getAttribLocation(prog, 'a_pos')
+  gl.enableVertexAttribArray(pos)
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0)
+
+  gl.viewport(0, 0, canvas.width, canvas.height)
+  gl.clearColor(0, 0, 0, 0)
+
+  const uRes = gl.getUniformLocation(prog, 'u_res')
+  const uOrigin = gl.getUniformLocation(prog, 'u_origin')
+  const uProgress = gl.getUniformLocation(prog, 'u_progress')
+  const uMode = gl.getUniformLocation(prog, 'u_mode')
+
+  const ox = origin.x / w
+  const oy = 1 - origin.y / h
+
   document.body.appendChild(canvas)
-  paint(ctx, w, h, origin.x, origin.y, 0, mode)
+
+  function draw(t){
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    gl.uniform2f(uRes, canvas.width, canvas.height)
+    gl.uniform2f(uOrigin, ox, oy)
+    gl.uniform1f(uProgress, t)
+    gl.uniform1f(uMode, mode === 'reveal' ? 1.0 : 0.0)
+    gl.drawArrays(gl.TRIANGLES, 0, 6)
+  }
+
+  draw(0)
   if(mode === 'reveal'){
     document.documentElement.classList.remove('ink-reveal')
     clearTimeout(window.__inkFallback)
   }
 
-  const dur = mode === 'cover' ? 1080 : 980
+  const dur = mode === 'cover' ? 920 : 880
   const start = performance.now()
   let frame = 0
   let finished = false
+
   function finish(){
     if(finished) return
     finished = true
     cancelAnimationFrame(frame)
     clearTimeout(safety)
+    gl.deleteBuffer(buf)
+    gl.deleteProgram(prog)
+    gl.deleteShader(vs)
+    gl.deleteShader(fs)
     if(mode === 'reveal') canvas.remove()
     onDone?.()
   }
+
   function tick(now){
     const t = Math.min(1, (now - start) / dur)
-    paint(ctx, w, h, origin.x, origin.y, t, mode)
+    draw(t)
     if(t < 1) frame = requestAnimationFrame(tick)
     else finish()
   }
-  const safety = setTimeout(finish, dur + 420)
+
+  const safety = setTimeout(finish, dur + 380)
   frame = requestAnimationFrame(tick)
   return finish
+}
+
+function play(origin, mode, onDone){
+  const glRun = playWebGL(origin, mode, onDone)
+  if(glRun) return glRun
+  // Graceful fallback if WebGL is unavailable
+  if(mode === 'reveal') document.documentElement.classList.remove('ink-reveal')
+  onDone?.()
+  return () => {}
 }
 
 function readOrigin(){

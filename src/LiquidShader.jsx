@@ -103,14 +103,25 @@ void main() {
   col += slate * (chrome * 0.30 + beams * 0.21 + halo * 0.28);
   col += mist * (specular * (0.20 + halo * 0.25) + cursorFlare * (0.22 + chrome * 0.38) + beams * chrome * 0.16);
 
-  // Subtle floating studio dust sparkles
+  // Multi-layer floating studio dust & silver micro-sparks
   vec2 grid = floor(uv * vec2(85.0, 50.0));
   vec2 cell = fract(uv * vec2(85.0, 50.0)) - 0.5;
   float h = hash(grid);
-  if (h > 0.973) {
-    float twinkle = 0.5 + 0.5 * sin(u_time * (2.0 + h * 5.0) + h * 40.0);
-    float spark = exp(-dot(cell, cell) * 58.0) * twinkle * (0.32 + halo * 0.58);
-    col += mist * spark * 0.60;
+  if (h > 0.962) {
+    float twinkle = 0.45 + 0.55 * sin(u_time * (2.0 + h * 5.0) + h * 40.0);
+    float spark = exp(-dot(cell, cell) * 52.0) * twinkle * (0.35 + halo * 0.62);
+    col += mist * spark * 0.66;
+  }
+
+  // Secondary slow-drifting bokeh ash layer
+  vec2 driftUv = uv + vec2(sin(u_time * 0.05) * 0.03, -u_time * 0.012);
+  vec2 grid2 = floor(driftUv * vec2(44.0, 28.0));
+  vec2 cell2 = fract(driftUv * vec2(44.0, 28.0)) - 0.5;
+  float h2 = hash(grid2 + 19.7);
+  if (h2 > 0.968) {
+    float tw2 = 0.5 + 0.5 * sin(u_time * (1.2 + h2 * 3.0) + h2 * 25.0);
+    float bokeh = exp(-dot(cell2, cell2) * 18.0) * tw2 * 0.32;
+    col += mist * bokeh;
   }
 
   // Gentle left-side shadow contrast so silver hero typography stays crisp

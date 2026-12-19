@@ -86,7 +86,7 @@ function Cover(){
       </h1>
     </div>
     <div className="art">
-      <img src={portrait} alt="Tynric Carter monochrome portrait" fetchpriority="high"/>
+      <img src={portrait} alt="Tynric Carter monochrome portrait" fetchPriority="high"/>
       <i className="flash"/><i className="flash pin"/>
     </div>
     <a className="scroll" href="#work" data-magnetic>↓　SCROLL TO EXPLORE</a>
