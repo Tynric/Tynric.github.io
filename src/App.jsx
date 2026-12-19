@@ -1,19 +1,18 @@
 import Signature from './Signature'
-import {useRef, useEffect, useState, lazy, Suspense} from 'react'
+import {useRef, useEffect, useState} from 'react'
 import {AnimatePresence, motion} from 'framer-motion'
 const portrait = '/images/carter.webp'
 import Work from './Work'
+import Records from './Records'
+import InkGallery from './InkGallery'
+import Habits from './Habits'
+import Platforms from './Platforms'
 import LiquidShader from './LiquidShader'
 import {SmoothScroll, MagneticCursor, CurtainPreloader} from './MotionChrome'
 import {name, photos, contact} from './data'
 import {useInkTransition} from './InkTransition'
 import '@fontsource-variable/archivo'
 import '@fontsource/bodoni-moda/latin-600-italic.css'
-
-const Records = lazy(() => import('./Records'))
-const InkGallery = lazy(() => import('./InkGallery'))
-const Habits = lazy(() => import('./Habits'))
-const Platforms = lazy(() => import('./Platforms'))
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -487,13 +486,11 @@ function About(){
           <Contact/>
         </motion.section>
       </div>
-      <Suspense fallback={null}>
-        <Habits/>
-        <Records/>
-        <InkGallery/>
-        <Games/>
-        <Platforms/>
-      </Suspense>
+      <Habits/>
+      <Records/>
+      <InkGallery/>
+      <Games/>
+      <Platforms/>
       <div className="endlinks" data-fade="">
         <a href="#top" data-magnetic>Back to top ↑</a>
         <a href="/" data-magnetic>Back Home ↗</a>
