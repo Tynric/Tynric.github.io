@@ -1,9 +1,10 @@
-import {useState, useRef, useEffect, useCallback} from 'react'
+import {useState, useRef, useEffect, useCallback, lazy, Suspense} from 'react'
 import {AnimatePresence, motion} from 'framer-motion'
 import {projects} from './data'
-import WorkInkVessel from './WorkInkVessel'
 import {playZoomIn, playZoomOut, playMorph} from './Sound'
 import './work.css'
+
+const WorkInkVessel = lazy(() => import('./WorkInkVessel'))
 
 const EASE = [0.22, 1, 0.36, 1]
 const EXIT_EASE = [0.4, 0, 0.2, 1]
@@ -148,15 +149,17 @@ export default function Work(){
   >
     <div className="inkTunnelSticky">
       {/* Unified Three.js Ink Diffusion Vessel + 3D Particle Project Ions */}
-      <WorkInkVessel
-        projects={visibleProjects}
-        sectionRef={sectionRef}
-        labelRefs={labelRefs}
-        hoveredLabelRef={hoveredLabelRef}
-        vesselPulseRef={vesselPulseRef}
-        onSelectProject={openProject}
-        onActiveChange={setFocusedIdx}
-      />
+      <Suspense fallback={<div className="inkTunnelCanvas" aria-hidden="true"/>}>
+        <WorkInkVessel
+          projects={visibleProjects}
+          sectionRef={sectionRef}
+          labelRefs={labelRefs}
+          hoveredLabelRef={hoveredLabelRef}
+          vesselPulseRef={vesselPulseRef}
+          onSelectProject={openProject}
+          onActiveChange={setFocusedIdx}
+        />
+      </Suspense>
 
       {/* Hover-Only Minimal Floating Labels (Name + Brief Function Only) */}
       <div className="ionLabelsLayer">
