@@ -5,9 +5,9 @@ export const projects = [
     name: 'Tynk',
     group: 'Agent',
     tag: 'macOS · v2.6.0',
-    brief: 'Zero-API multi-agent collaboration workspace',
+    brief: 'Zero-API multi-agent workspace for macOS',
     icon: '/images/tynk-icon.png',
-    desc: 'Bring multiple AI agents (Codex, Claude, Gemini, Muse & more) into one local workspace — delegate tasks, debate approaches, and verify deliverables before shipping.',
+    desc: 'Zero API keys. Unite your local CLI agents (Codex, Claude Code, Gemini, Antigravity) and Meta Muse cloud accounts in one native macOS workspace to plan, debate, review, and ship real code.',
     image: '/images/tynk.png',
     downloadUrl: 'https://github.com/Tynric/Tynk/releases/download/v2.6.0/Tynk-2.6.0-mac-arm64.dmg',
     downloadLabel: 'Download for macOS (Apple Silicon)',
@@ -16,17 +16,21 @@ export const projects = [
     github: 'https://github.com/Tynric/Tynk',
     features: [
       {
-        title: 'Multi-Agent Workspace',
-        desc: 'Run specialized local CLI & cloud agents side by side in a single shared project thread.',
+        title: 'Shared Multi-Agent Rooms',
+        desc: 'Run specialized CLI and cloud agents side by side in one project thread — @mention agents, delegate roles, and review real files together.',
         image: '/images/tynk.png'
       },
       {
-        title: 'Role-Based Delegation',
-        desc: 'Assign distinct planner, builder, and reviewer roles so each step gets checked before shipping.'
+        title: '1-Click Local CLI & MCP Setup',
+        desc: 'Auto-detects Codex, Claude Code, Gemini CLI, Qwen, Kimi, Grok, Antigravity, and Cursor — injects MCP config and imports them into any project in one click.'
       },
       {
-        title: 'Standalone macOS App',
-        desc: 'Bundled Node 24 runtime, one-click CLI setup, Muse cloud direct sync, and hardened local-first security.'
+        title: 'Muse Cloud Direct & Multi-Account',
+        desc: 'Connect Meta Muse accounts directly over encrypted channels with Peer Mesh sync, live quota visibility, approvals, and isolated multi-account Gemini CLI sessions.'
+      },
+      {
+        title: 'Native macOS App & Local Security',
+        desc: 'Self-contained Apple Silicon .dmg with bundled Node 24 runtime, loopback-only hub (127.0.0.1), isolated Git worktrees, and sandboxed previews.'
       }
     ]
   },
