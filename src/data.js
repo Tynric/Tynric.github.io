@@ -22,15 +22,18 @@ export const projects = [
       },
       {
         title: '1-Click Local CLI & MCP Setup',
-        desc: 'Auto-detects Codex, Claude Code, Gemini CLI, Qwen, Kimi, Grok, Antigravity, and Cursor — injects MCP config and imports them into any project in one click.'
+        desc: 'Auto-detects Codex, Claude Code, Gemini CLI, Qwen, Kimi, Grok, Antigravity, and Cursor — injects MCP config and imports them into any project in one click.',
+        image: '/images/tynk-cli-setup.png'
       },
       {
         title: 'Muse Cloud Direct & Multi-Account',
-        desc: 'Connect Meta Muse accounts directly over encrypted channels with Peer Mesh sync, live quota visibility, approvals, and isolated multi-account Gemini CLI sessions.'
+        desc: 'Connect Meta Muse accounts directly over encrypted channels with Peer Mesh sync, live quota visibility, approvals, and isolated multi-account Gemini CLI sessions.',
+        image: '/images/tynk-muse-accounts.png'
       },
       {
         title: 'Native macOS App & Local Security',
-        desc: 'Self-contained Apple Silicon .dmg with bundled Node 24 runtime, loopback-only hub (127.0.0.1), isolated Git worktrees, and sandboxed previews.'
+        desc: 'Self-contained Apple Silicon .dmg with bundled Node 24 runtime, loopback-only hub (127.0.0.1), isolated Git worktrees, and sandboxed previews.',
+        image: '/images/tynk-security.png'
       }
     ]
   },
