@@ -11,6 +11,8 @@ export const projects = [
     image: '/images/tynk.png',
     downloadUrl: 'https://github.com/Tynric/Tynk/releases/download/v2.6.0/Tynk-2.6.0-mac-arm64.dmg',
     downloadLabel: 'Download for macOS (Apple Silicon)',
+    websiteUrl: 'https://github.com/Tynric/Tynk/releases/tag/v2.6.0',
+    websiteLabel: 'Release v2.6.0',
     github: 'https://github.com/Tynric/Tynk',
     features: [
       {
