@@ -4,15 +4,18 @@ export const projects = [
   {
     name: 'Tynk',
     group: 'Agent',
-    tag: 'In Progress · Multi-Agent Chat',
-    brief: 'Multi-agent roundtable workspace',
+    tag: 'macOS · v2.6.0',
+    brief: 'Zero-API multi-agent collaboration workspace',
     icon: '/images/tynk-icon.png',
-    desc: 'Bring multiple AI agents into one shared roundtable — delegate tasks, debate approaches, and let another agent review the final call.',
+    desc: 'Bring multiple AI agents (Codex, Claude, Gemini, Muse & more) into one local workspace — delegate tasks, debate approaches, and verify deliverables before shipping.',
     image: '/images/tynk.png',
+    downloadUrl: 'https://github.com/Tynric/Tynk/releases/download/v2.6.0/Tynk-2.6.0-mac-arm64.dmg',
+    downloadLabel: 'Download for macOS (Apple Silicon)',
+    github: 'https://github.com/Tynric/Tynk',
     features: [
       {
-        title: 'Multi-Agent Roundtable',
-        desc: 'Run specialized agents side by side in a single thread instead of juggling separate chats.',
+        title: 'Multi-Agent Workspace',
+        desc: 'Run specialized local CLI & cloud agents side by side in a single shared project thread.',
         image: '/images/tynk.png'
       },
       {
@@ -20,8 +23,8 @@ export const projects = [
         desc: 'Assign distinct planner, builder, and reviewer roles so each step gets checked before shipping.'
       },
       {
-        title: 'Unified Decision Log',
-        desc: 'Keep reasoning, counter-arguments, and the final synthesized verdict in one clean view.'
+        title: 'Standalone macOS App',
+        desc: 'Bundled Node 24 runtime, one-click CLI setup, Muse cloud direct sync, and hardened local-first security.'
       }
     ]
   },
