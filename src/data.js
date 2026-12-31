@@ -42,7 +42,7 @@ export const projects = [
     group: 'Web',
     tag: '东方美学 · 自我探索测试',
     brief: '观山海，亦观己 — interactive atlas of self-discovery tests',
-    icon: '/images/icons/guanji.svg',
+    icon: '/images/icons/guanji.png',
     desc: 'A growing collection of Eastern-aesthetic personality and self-discovery tests — 山海异兽、梦境、江湖 and more, each result with its own gongbi-style illustration. First test free, one unlock for everything.',
     websiteUrl: 'https://test.tynriclab.cv/',
     websiteLabel: '开始测试',
