@@ -38,6 +38,26 @@ export const projects = [
     ]
   },
   {
+    name: '观己图鉴',
+    group: 'Web',
+    tag: '东方美学 · 自我探索测试',
+    brief: '观山海，亦观己 — interactive atlas of self-discovery tests',
+    icon: '/images/icons/guanji.svg',
+    desc: 'A growing collection of Eastern-aesthetic personality and self-discovery tests — 山海异兽、梦境、江湖 and more, each result with its own gongbi-style illustration. First test free, one unlock for everything.',
+    websiteUrl: 'https://test.tynriclab.cv/',
+    websiteLabel: '开始测试',
+    features: [
+      {
+        title: '36 套测试 · 384 幅图鉴',
+        desc: 'From 山海经 beasts to dreams and jianghu personas — every result carries its own illustration and a full reading.'
+      },
+      {
+        title: '强偏向评分',
+        desc: 'Large question banks drawn 25 at a time with strong-bias scoring, so results actually differ from person to person.'
+      }
+    ]
+  },
+  {
     name: 'X-Copilot',
     group: 'X Tools',
     tag: 'Chrome Web Store · v1.2.2',
